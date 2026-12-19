@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: indic-smishing-guard
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.0
+      - key: MODEL_DIR
+        value: artifacts
+      - key: CORS_ORIGINS
+        value: https://indic-smishing-guard.onrender.com,http://127.0.0.1:8000,http://localhost:8000

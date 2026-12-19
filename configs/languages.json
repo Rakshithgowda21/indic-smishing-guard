@@ -1,0 +1,19 @@
+{
+  "excluded_scripts": ["bengali_bangla"],
+  "supported_scripts": {
+    "devanagari": [2304, 2431],
+    "kannada": [3200, 3327],
+    "tamil": [2944, 3071],
+    "telugu": [3072, 3199],
+    "malayalam": [3328, 3455],
+    "gujarati": [2688, 2815],
+    "gurmukhi": [2560, 2687]
+  },
+  "codemix_lexicons": {
+    "hinglish": ["aapka", "hai", "karein", "turant", "bijli", "khata", "abhi", "paisa", "bhejo", "rupaye"],
+    "kanglish": ["nimma", "agide", "madalu", "madi", "idde", "agutte", "manege", "beku", "illa", "yavaga"],
+    "tanglish": ["ungal", "pannunga", "panna", "pannittanga", "irukku", "vaanga", "sollunga", "panam", "naalai"],
+    "tenglish": ["mee", "ayindi", "chesi", "cheyandi", "undi", "ledu", "repu", "tvaraga", "dabbu", "pampandi"],
+    "manglish": ["ningalude", "aanu", "cheyyuka", "undu", "illa", "nale", "panam", "vegam", "parayuka"]
+  }
+}

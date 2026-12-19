@@ -1,0 +1,101 @@
+id,label,language_style,text
+1,spam,english,Weekend Sale! Get 30% off electronics at shop.example/tech. Reply STOP to opt out.
+2,spam,english,Limited offer: Buy 1 get 1 free on coffee mugs today at brew.example/bogo.
+3,spam,english,Upgrade your plan and enjoy 5GB extra data monthly. Visit telco.example/upgrade.
+4,spam,english,"Flat Rs 500 off on orders above Rs 1,999. Use code SAVE500 at mart.example/deal."
+5,spam,english,New arrivals in sports shoes are live now! Browse kicks.example/new.
+6,spam,english,Your loyalty points are ready to redeem for dining vouchers at dine.example/pts.
+7,spam,english,Gym membership festival: 20% discount this week only at fit.example/join.
+8,spam,english,Book domestic flights with zero convenience fee at fly.example/offer.
+9,spam,english,Flash deal: Wireless earbuds starting at Rs 999 today at audio.example/flash.
+10,spam,english,Refer a friend and both get Rs 250 store credit at app.example/refer.
+11,spam,hindi,"मेगा सेल! घर के सामान पर 40% तक की छूट। देखें: shop.example/home, बंद करने के लिए STOP भेजें।"
+12,spam,hindi,आज ही रिचार्ज करें और पाएं 1.5GB अतिरिक्त डेटा: offers.example/data
+13,spam,hindi,"त्योहार ऑफर: नए कपड़ों पर ₹1,000 की सीधी छूट। लिंक: mart.example/fest"
+14,spam,hindi,सिनेमा टिकट पर 1+1 ऑफर सिर्फ इस सप्ताहांत: movie.example/bogo
+15,spam,hindi,ऑनलाइन कोर्स पर 50% स्कॉलरशिप आज समाप्त: learn.example/course
+16,spam,hindi,आपके पसंदीदा रेस्तरां में 25% छूट का कूपन तैयार है: food.example/coupon
+17,spam,hindi,नया स्मार्टवॉच लॉन्च! पहले 500 ग्राहकों को फ्री स्ट्रैप: watch.example/new
+18,spam,hindi,कार सर्विस पैकेज पर ₹750 की बचत करें: auto.example/service
+19,spam,hindi,हेल्थ चेकअप पैकेज अब केवल ₹999 में: health.example/check
+20,spam,hindi,वीकेंड ट्रिप ऑफर: होटल बुकिंग पर 35% तक छूट: travel.example/stay
+21,spam,kannada,ಮೆಗಾ ಸೇಲ್! ಗೃಹೋಪಯೋಗಿ ವಸ್ತುಗಳ ಮೇಲೆ 40% ರಿಯಾಯಿತಿ: shop.example/home
+22,spam,kannada,ಇಂದೇ ರೀಚಾರ್ಜ್ ಮಾಡಿ ಮತ್ತು 2GB ಹೆಚ್ಚುವರಿ ಡೇಟಾ ಪಡೆಯಿರಿ: offers.example/data
+23,spam,kannada,"ಹಬ್ಬದ ಆಫರ್: ಹೊಸ ಬಟ್ಟೆಗಳ ಮೇಲೆ ₹1,000 ರಿಯಾಯಿತಿ: mart.example/fest"
+24,spam,kannada,ಈ ವಾರಾಂತ್ಯದಲ್ಲಿ ಸಿನಿಮಾ ಟಿಕೆಟ್ ಮೇಲೆ 1+1 ಆಫರ್: movie.example/bogo
+25,spam,kannada,ಆನ್‌ಲೈನ್ ಕೋರ್ಸ್ ಮೇಲೆ 50% ರಿಯಾಯಿತಿ ಇಂದು ಕೊನೆಗೊಳ್ಳುತ್ತದೆ: learn.example/course
+26,spam,kannada,ನಿಮ್ಮ ಮೆಚ್ಚಿನ ಹೋಟೆಲ್‌ನಲ್ಲಿ 25% ಡಿಸ್ಕೌಂಟ್ ಕೂಪನ್: food.example/coupon
+27,spam,kannada,ಹೊಸ ಸ್ಮಾರ್ಟ್‌ವಾಚ್ ಬಿಡುಗಡೆ! ಉಚಿತ ಸ್ಟ್ರ್ಯಾಪ್ ಆಫರ್: watch.example/new
+28,spam,kannada,ಬೈಕ್ ಸರ್ವೀಸ್ ಮೇಲೆ ₹500 ಉಳಿತಾಯ ಮಾಡಿ: auto.example/service
+29,spam,kannada,ಸಂಪೂರ್ಣ ಆರೋಗ್ಯ ತಪಾಸಣೆ ಕೇವಲ ₹999ಕ್ಕೆ: health.example/check
+30,spam,kannada,ಹೋಟೆಲ್ ಬುಕಿಂಗ್ ಮೇಲೆ 35% ವರೆಗೆ ರಿಯಾಯಿತಿ: travel.example/stay
+31,spam,hinglish,"Mega sale live hai! Sneakers pe 45% off, shop.example/shoes check karo."
+32,spam,hinglish,"Weekend plan banao, movie tickets pe 1+1 offer: movie.example/deal"
+33,spam,hinglish,Aaj recharge karne pe 3GB extra data mil raha hai: net.example/bonus
+34,spam,hinglish,"Naye headphones launch ho gaye, promo code MUSIC20 at audio.example/go"
+35,spam,hinglish,Flat Rs 400 off on first grocery order! Order now: mart.example/fresh
+36,spam,kanglish,"Super offer! Mobile accessories mele 50% off, shop.example/acc nodi."
+37,spam,kanglish,Ivatte matra free delivery on food orders above Rs 299: food.example/free
+38,spam,kanglish,Weekend trip ge hotel booking mele 30% discount: travel.example/kn
+39,spam,kanglish,"Namma gym join madi, 2 months extra free offer: fit.example/join"
+40,spam,kanglish,"New laptop exchange bonus Rs 5,000 sigutte: tech.example/swap"
+41,spam,code_mixed,Flash drop: 60% OFF hoodies till midnight. Code NIGHT60 at shop.example/drop. Reply STOP.
+42,spam,code_mixed,Sabse bada sale! Flat 40% off electronics on tech.example/big.
+43,spam,code_mixed,Weekend ಬೊನಾಂಜಾ: Buy 2 get 1 free on t-shirts at shop.example/b2g1.
+44,spam,code_mixed,Zero joining fee on credit card offer today: card.example/zero. T&C apply.
+45,spam,code_mixed,"Aaj hi try karo new coffee blend, Rs 150 off: brew.example/try."
+46,spam,code_mixed,Recharge madi unlimited calls + 2GB/day pao: telco.example/pack.
+47,spam,code_mixed,Clearance sale! Books starting at Rs 99 only at books.example/sale.
+48,spam,code_mixed,Festival dhamaka: 30% cashback on grocery wallet pay: mart.example/cash.
+49,spam,code_mixed,Free trial 14 days for music streaming app: music.example/trial.
+50,spam,code_mixed,Ivatte order madidre Rs 200 voucher free: shop.example/vch.
+51,smishing,english,URGENT: Your netbanking password expires in 2 hours. Reset at http://bank-reset.invalid/auth
+52,smishing,english,Alert: Suspicious login detected on A/c XX3321. Block device now: https://secure-check.invalid/login
+53,smishing,english,Your courier package could not be delivered (wrong pin). Pay Rs 19 redelivery: http://post-fix.example/pay
+54,smishing,english,"Tax Refund Alert: Rs 12,450 approved. Submit bank IFSC to credit: https://itax-claim.invalid/form"
+55,smishing,english,Power disconnection scheduled at 9 PM due to pending dues. Call 9000011199 immediately.
+56,smishing,english,Final notice: Your FASTag wallet is blacklisted. Recharge now: http://fastag-fix.invalid/topup
+57,smishing,english,Traffic e-Challan #CH4491 pending. Pay Rs 500 to avoid court summons: https://echallan-go.invalid/pay
+58,smishing,english,"Congratulations! You won a Rs 15,000 loyalty reward. Enter card details to claim: http://reward-bank.invalid/go"
+59,smishing,english,"Auto-debit mandate of Rs 9,990 initiated. Cancel immediately by entering OTP: http://upi-cancel.invalid/otp"
+60,smishing,english,Your SIM eKYC is incomplete and service stops tonight. Verify here: https://sim-kyc.example/update
+61,smishing,hindi,चेतावनी: आपका नेटबैंकिंग पासवर्ड आज समाप्त हो जाएगा। तुरंत रीसेट करें: http://bank-reset.invalid/auth
+62,smishing,hindi,अलर्ट: आपके खाते (XX3321) में संदिग्ध लॉगिन मिला। रोकने के लिए लिंक खोलें: https://secure-check.invalid/login
+63,smishing,hindi,आपका पार्सल गलत पते के कारण रोक दिया गया है। ₹19 शुल्क भरें: http://post-fix.example/pay
+64,smishing,hindi,"आयकर रिफंड ₹12,450 स्वीकृत हुआ। बैंक विवरण दर्ज करें: https://itax-claim.invalid/form"
+65,smishing,hindi,बकाया बिल के कारण आज रात 9 बजे बिजली कटेगी। तुरंत कॉल करें: 9000011199
+66,smishing,hindi,अंतिम सूचना: आपका फास्टैग ब्लैकलिस्ट हो गया है। तुरंत रिचार्ज करें: http://fastag-fix.invalid/topup
+67,smishing,hindi,ट्रैफिक ई-चालान #CH4491 लंबित है। ₹500 जमा करें: https://echallan-go.invalid/pay
+68,smishing,hindi,"बधाई हो! आपको ₹15,000 का इनाम मिला है। प्राप्त करने के लिए कार्ड विवरण दें: http://reward-bank.invalid/go"
+69,smishing,hindi,"₹9,990 का ऑटो-डेबिट शुरू हुआ है। रद्द करने के लिए OTP दर्ज करें: http://upi-cancel.invalid/otp"
+70,smishing,hindi,"आपका सिम ई-केवाईसी अधूरा है, नंबर आज बंद होगा। सत्यापित करें: https://sim-kyc.example/update"
+71,smishing,kannada,ಎಚ್ಚರಿಕೆ: ನಿಮ್ಮ ನೆಟ್‌ಬ್ಯಾಂಕಿಂಗ್ ಪಾಸ್‌ವರ್ಡ್ ಇಂದು ಮುಕ್ತಾಯಗೊಳ್ಳುತ್ತದೆ. ರೀಸೆಟ್ ಮಾಡಿ: http://bank-reset.invalid/auth
+72,smishing,kannada,ಅಲರ್ಟ್: ನಿಮ್ಮ ಖಾತೆ (XX3321) ನಲ್ಲಿ ಅನುಮಾನಾಸ್ಪದ ಲಾಗಿನ್ ಕಂಡುಬಂದಿದೆ. ತಕ್ಷಣ ಪರಿಶೀಲಿಸಿ: https://secure-check.invalid/login
+73,smishing,kannada,ನಿಮ್ಮ ಪಾರ್ಸೆಲ್ ತಪ್ಪು ವಿಳಾಸದಿಂದ ನಿಲ್ಲಿಸಲಾಗಿದೆ. ₹19 ಶುಲ್ಕ ಪಾವತಿಸಿ: http://post-fix.example/pay
+74,smishing,kannada,"ಆದಾಯ ತೆರಿಗೆ ರೀಫಂಡ್ ₹12,450 ಅನುಮೋದಿತವಾಗಿದೆ. ಬ್ಯಾಂಕ್ ವಿವರ ನೀಡಿ: https://itax-claim.invalid/form"
+75,smishing,kannada,ಬಾಕಿ ಬಿಲ್ ಕಾರಣ ಇಂದು ರಾತ್ರಿ 9ಕ್ಕೆ ಕರೆಂಟ್ ಕಟ್ ಆಗಲಿದೆ. ಕರೆ ಮಾಡಿ: 9000011199
+76,smishing,kannada,ಕೊನೆಯ ಸೂಚನೆ: ನಿಮ್ಮ ಫಾಸ್ಟ್‌ಟ್ಯಾಗ್ ಬ್ಲಾಕ್‌ಲಿಸ್ಟ್ ಆಗಿದೆ. ತಕ್ಷಣ ರೀಚಾರ್ಜ್ ಮಾಡಿ: http://fastag-fix.invalid/topup
+77,smishing,kannada,ಟ್ರಾಫಿಕ್ ಇ-ಚಲನ್ #CH4491 ಬಾಕಿ ಇದೆ. ₹500 ಪಾವತಿಸಿ: https://echallan-go.invalid/pay
+78,smishing,kannada,"ಅಭಿನಂದನೆಗಳು! ನಿಮಗೆ ₹15,000 ಬಹುಮಾನ ಸಿಕ್ಕಿದೆ. ಕಾರ್ಡ್ ವಿವರ ನಮೂದಿಸಿ: http://reward-bank.invalid/go"
+79,smishing,kannada,"₹9,990 ಆಟೋ-ಡೆಬಿಟ್ ಆರಂಭವಾಗಿದೆ. ರದ್ದುಗೊಳಿಸಲು OTP ನಮೂದಿಸಿ: http://upi-cancel.invalid/otp"
+80,smishing,kannada,"ನಿಮ್ಮ ಸಿಮ್ ಇ-ಕೆವೈಸಿ ಪೂರ್ಣಗೊಂಡಿಲ್ಲ, ಸಂಖ್ಯೆ ಇಂದು ಬಂದ್ ಆಗಲಿದೆ: https://sim-kyc.example/update"
+81,smishing,hinglish,"Sir aapka netbanking block hone wala hai, turant password reset karo: hxxp://bank-reset[.]invalid/auth"
+82,smishing,hinglish,Alert: A/c XX3321 pe unknown login hua hai. Cancel karne ke liye link open karo: https://secure-check.invalid/login
+83,smishing,hinglish,"Parcel customs me hold hai, Rs 19 clearance fee bharo: http://post-fix.example/pay"
+84,smishing,hinglish,"Aapka FASTag blacklist ho gaya hai, penalty se bachne ke liye pay karo: http://fastag-fix.invalid/topup"
+85,smishing,hinglish,"Rs 9,990 auto-debit cancel karne ke liye turant 6-digit OTP share karein: http://upi-cancel.invalid/otp"
+86,smishing,kanglish,"Anna nimma bank password expire agide, eega reset madi: hxxp://bank-reset[.]invalid/auth"
+87,smishing,kanglish,Alert: Nimma A/c XX3321 ge unknown login agide. Block madakke link open madi: https://secure-check.invalid/login
+88,smishing,kanglish,"Nimma parcel wrong address inda hold agide, Rs 19 pay madi: http://post-fix.example/pay"
+89,smishing,kanglish,"FASTag blacklist agide, fine avoid madakke eega recharge madi: http://fastag-fix.invalid/topup"
+90,smishing,kanglish,"Rs 9,990 auto-debit cancel madakke eega OTP share madi: http://upi-cancel.invalid/otp"
+91,smishing,code_mixed,U R G E N T: Your K Y C is suspended. Verify at hxxp://axis-kyc[.]invalid/in
+92,smishing,code_mixed,"Alert: आपका SBI account freeze hoga, verify now: https://sbi-auth.invalid/otp"
+93,smishing,code_mixed,"ನಿಮ್ಮ UPI mandate fail agide, retry at hxxp://upi-fix[.]example/go"
+94,smishing,code_mixed,"e-Challan pending #CH4491, turant pay Rs 500: https://echallan-pay.invalid/c"
+95,smishing,code_mixed,PAN-Aadhaar link missing on A/c XX4419. Update eega: http://pan-verify.invalid/kn
+96,smishing,code_mixed,Customs clearance due AWB 9910. Pay Rs 25: hxxp://post-fee[.]invalid/pay
+97,smishing,code_mixed,Power cut today 8 PM! Call officer 9000011199 ya link: http://ebill-fix.example/in
+98,smishing,code_mixed,"Refund Rs 4,999 fail ho gaya, enter UPI PIN: https://upi-refund.invalid/claim"
+99,smishing,code_mixed,SIM block in 2 hrs! Complete eKYC: hxxp://sim-verify[.]invalid/go
+100,smishing,code_mixed,Reward pts 4850 expiring tonight. Redeem: https://bank-pts.invalid/redeem

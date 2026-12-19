@@ -1,0 +1,8 @@
+{
+  "samples": 21,
+  "clean_accuracy": 0.2857,
+  "adversarial_accuracy": 0.2857,
+  "prediction_consistency": 1.0,
+  "clean_smishing_fnr": 0.8125,
+  "adversarial_smishing_fnr": 0.8125
+}
