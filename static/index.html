@@ -178,7 +178,6 @@
       transition: background 0.15s ease, color 0.15s ease;
     }
     .btn-sync:hover { background: var(--obsidian); color: var(--paper); }
-    .btn-sync:disabled { opacity: 0.6; cursor: wait; }
 
     .status-chip {
       display: inline-flex;
@@ -585,7 +584,9 @@
     }
 
     /* Batch / Audit Strip under Workbench */
-    .audit-band { padding: 36px 0 48px; }
+    .audit-band {
+      padding: 36px 0 48px;
+    }
     .audit-head {
       display: flex;
       justify-content: space-between;
@@ -698,7 +699,7 @@
     th { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-muted); }
     td.mono { font-family: var(--mono); }
 
-    /* Developer Section */
+    /* Developer Section with Empty Profile Icon */
     .dev-band { padding: 48px 0 68px; }
     .dev-grid {
       display: grid;
@@ -824,7 +825,7 @@
             <input id="apiBase" type="text" value="" placeholder="Same-origin API" spellcheck="false" />
           </div>
           <button class="btn-sync" id="refreshBtn" type="button">Sync</button>
-          <div class="status-chip" role="status" aria-live="polite">
+          <div class="status-chip">
             <span class="dot" id="healthDot"></span>
             <span id="healthText">Checking</span>
           </div>
@@ -1250,39 +1251,24 @@
       deobfuscated_url: "Disguised URL cleaned"
     };
 
-    const STORAGE_KEY = "indic_smishing_guard_api_base";
     const $ = (id) => document.getElementById(id);
-
-    const isLocalHost =
-      window.location.hostname === "127.0.0.1" ||
-      window.location.hostname === "localhost";
-    const isLoopbackUrl = (val) => /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(val);
-    const sameOriginFallback =
-      window.location.origin && window.location.origin !== "null"
-        ? window.location.origin
-        : "http://127.0.0.1:8000";
-
     (() => {
       const input = $("apiBase");
       if (!input) return;
-      let stored = "";
-      try {
-        stored = (window.localStorage.getItem(STORAGE_KEY) || "").trim();
-      } catch {}
-      const candidate = (input.value || "").trim() || stored;
-      if (!candidate || (!isLocalHost && isLoopbackUrl(candidate))) {
-        input.value = isLocalHost ? "http://127.0.0.1:8000" : sameOriginFallback;
-      } else {
-        input.value = candidate;
+      const isLocalHost = window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
+      const saved = (input.value || "").trim();
+      const isLoopbackSaved = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(saved);
+      if (!saved || (!isLocalHost && isLoopbackSaved)) {
+        input.value = isLocalHost ? "http://127.0.0.1:8000" : window.location.origin;
       }
     })();
-
     const apiBase = () => {
-      const raw = ($("apiBase")?.value || "").trim().replace(/\/+$/, "");
-      if (!raw || (!isLocalHost && isLoopbackUrl(raw))) return sameOriginFallback;
+      const raw = ($("apiBase").value || "").trim().replace(/\/+$/, "");
+      const isLocalHost = window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
+      const isLoopback = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(raw);
+      if (!raw || (!isLocalHost && isLoopback)) return window.location.origin;
       return raw;
     };
-
     const fmtPct = (v) => (typeof v === "number" && Number.isFinite(v) ? `${(v * 100).toFixed(1)}%` : "—");
     const fmtNum = (v, d = 4) => (typeof v === "number" && Number.isFinite(v) ? v.toFixed(d) : "—");
 
@@ -1292,16 +1278,6 @@
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;");
-    }
-
-    async function fetchWithTimeout(url, options = {}, timeoutMs = 15000) {
-      const controller = new AbortController();
-      const timer = window.setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        return await fetch(url, { ...options, signal: controller.signal });
-      } finally {
-        window.clearTimeout(timer);
-      }
     }
 
     /* Tabs */
@@ -1503,21 +1479,11 @@
     }
 
     /* Telemetry Sync */
-    let syncing = false;
     async function syncAll() {
-      if (syncing) return;
-      syncing = true;
-      const syncBtn = $("refreshBtn");
-      syncBtn.disabled = true;
-
       const base = apiBase();
       try {
-        try {
-          window.localStorage.setItem(STORAGE_KEY, base);
-        } catch {}
-
-        const r = await fetchWithTimeout(`${base}/health`, {}, 20000);
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const r = await fetch(`${base}/health`);
+        if (!r.ok) throw new Error();
         const h = await r.json();
         $("healthDot").className = "dot ok";
         $("healthText").textContent = h.model_loaded ? "Model Live" : "Rules Mode";
@@ -1527,7 +1493,7 @@
       }
 
       try {
-        const r = await fetchWithTimeout(`${base}/metrics`, {}, 20000);
+        const r = await fetch(`${base}/metrics`);
         if (!r.ok) return;
         const m = await r.json();
         const tm = m.train_metrics || {};
@@ -1568,10 +1534,7 @@
             <td class="mono">${row.smishing_fnr != null ? fmtPct(Number(row.smishing_fnr)) : "—"}</td>
           </tr>`).join("");
         }
-      } catch {} finally {
-        syncing = false;
-        syncBtn.disabled = false;
-      }
+      } catch {}
     }
 
     /* Analyze Submit */
@@ -1586,7 +1549,7 @@
 
       try {
         const rawText = $("smsText").value;
-        const res = await fetchWithTimeout(`${apiBase()}/analyze`, {
+        const res = await fetch(`${apiBase()}/analyze`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -1594,11 +1557,8 @@
             sender_header: $("senderHeader").value.trim() || null,
             include_gloss: $("includeGloss").checked
           })
-        }, 25000);
-        if (!res.ok) {
-          const detail = (await res.text().catch(() => "")).slice(0, 140);
-          throw new Error(detail ? `HTTP ${res.status}: ${detail}` : `HTTP ${res.status}`);
-        }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
 
         const probs = data.probabilities || {};
@@ -1657,8 +1617,7 @@
           preview: rawText.trim().slice(0, 72)
         });
       } catch (ex) {
-        const msg = ex?.name === "AbortError" ? "Request timed out while waiting for Render." : ex.message;
-        err.textContent = `Request failed: ${msg}`;
+        err.textContent = `Request failed: ${ex.message}`;
         err.classList.add("show");
       } finally {
         btn.disabled = false;
