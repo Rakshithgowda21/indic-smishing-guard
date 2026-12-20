@@ -43,6 +43,10 @@ KANNADA_PROMO_RE = re.compile(
     r"(?:ರೀಚಾರ್ಜ್|ಆಫರ್|ಡೇಟಾ|ಉಚಿತ|ರಿಯಾಯಿತಿ|ವೋಚರ್|ಸೇಲ್)",
     re.IGNORECASE,
 )
+PROMO_SPAM_RE = re.compile(
+    r"\b(?:coupon|voucher|discount|cashback|flat\s*\d+%?\s*off|\d+%\s*off|sale|deal|recharge|opt\s*out|reply\s*stop|stop\s+ge\s+stop|t&c\s*apply)\b|(?:कूपन|रिवॉर्ड|ऑफर|छूट|रोकने\s*के\s*लिए)",
+    re.IGNORECASE,
+)
 
 
 def _normalize_probs(raw: dict[str, float]) -> dict[str, float]:
@@ -165,7 +169,11 @@ class SmishingDetectorService:
         has_link_or_callback = (url_count > 0) or (suspicious_domain_hits > 0) or (phone_count > 0)
         has_coercion_or_cred = (otp_hits > 0) or (kyc_hits > 0) or (courier_hits > 0)
         has_decoy_or_defang = bool(TEST_OR_DECOY_URL_RE.search(req.text or ""))
-        has_promo_cue = promo_hits > 0 or bool(KANNADA_PROMO_RE.search(report.sanitized_text))
+        has_promo_cue = (
+            promo_hits > 0
+            or bool(KANNADA_PROMO_RE.search(report.sanitized_text))
+            or bool(PROMO_SPAM_RE.search(report.sanitized_text))
+        )
 
         threat_score = 0.0
         if otp_hits > 0 and (upi_hits > 0 or kyc_hits > 0 or url_count > 0 or evasion_hits > 0):
@@ -200,9 +208,10 @@ class SmishingDetectorService:
 
         is_promo_spam = (
             has_promo_cue
-            and not has_coercion_or_cred
-            and evasion_hits == 0
-            and threat_score < 0.82
+            and kyc_hits == 0
+            and courier_hits == 0
+            and otp_hits == 0
+            and upi_hits == 0
         )
 
         is_benign_link_ham = (
@@ -239,7 +248,13 @@ class SmishingDetectorService:
             "smishing": mlp_probs["smishing"],
         }
 
-        if threat_score >= 0.84:
+        if is_promo_spam and not has_coercion_or_cred and upi_hits == 0:
+            effective_promo = max(promo_hits, 1)
+            spam_p = max(mlp_probs["spam"], 0.84 + min(0.12, 0.04 * effective_promo))
+            smish_p = min(mlp_probs["smishing"], 0.06)
+            ham_p = max(0.02, 1.0 - spam_p - smish_p)
+            blended = {"spam": spam_p, "smishing": smish_p, "ham": ham_p}
+        elif threat_score >= 0.84:
             smish_p = max(mlp_probs["smishing"], threat_score)
             rem = max(0.02, 1.0 - smish_p)
             spam_ratio = 0.72 if (url_count > 0 or has_promo_cue) else 0.30
@@ -248,12 +263,6 @@ class SmishingDetectorService:
                 "spam": rem * spam_ratio,
                 "ham": rem * (1.0 - spam_ratio),
             }
-        elif is_promo_spam:
-            effective_promo = max(promo_hits, 1)
-            spam_p = max(mlp_probs["spam"], 0.78 + min(0.16, 0.05 * effective_promo))
-            smish_p = min(mlp_probs["smishing"], 0.08)
-            ham_p = max(0.02, 1.0 - spam_p - smish_p)
-            blended = {"spam": spam_p, "smishing": smish_p, "ham": ham_p}
         elif is_debit_receipt or benign_otp_only:
             ham_p = max(mlp_probs["ham"], 0.84)
             smish_p = min(mlp_probs["smishing"], 0.05)
