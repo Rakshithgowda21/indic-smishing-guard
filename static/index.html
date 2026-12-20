@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Indic Smishing Guard — SentinelChain Editorial Workbench</title>
+  <title>SMISHING DETECTION FRAMEWORK</title>
   <style>
     :root {
       --paper: #f6f3ec;
@@ -12,794 +12,330 @@
       --obsidian: #0c0d10;
       --obsidian-2: #14161c;
       --obsidian-3: #1c1f27;
-      --obsidian-4: #242834;
       --ink: #0c0d10;
       --ink-muted: #525662;
       --ink-faint: #7b8090;
       --ink-light: #f6f3ec;
       --ink-light-muted: #b6b9c6;
-      --ink-light-faint: #7d8396;
       --hairline: rgba(12, 13, 16, 0.14);
       --hairline-strong: rgba(12, 13, 16, 0.28);
       --hairline-dark: rgba(246, 243, 236, 0.14);
-      --hairline-dark-strong: rgba(246, 243, 236, 0.26);
       --signal: #d94e28;
-      --signal-deep: #b93d1b;
-      --signal-soft: rgba(217, 78, 40, 0.12);
       --ham: #1f7a55;
       --ham-bright: #22c55e;
-      --ham-soft: rgba(31, 122, 85, 0.14);
       --spam: #b8860b;
       --spam-bright: #eab308;
-      --spam-soft: rgba(184, 134, 11, 0.16);
       --smishing: #c62828;
       --smishing-bright: #ef4444;
-      --smishing-soft: rgba(198, 40, 40, 0.16);
       --sans: "Inter", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --radius: 2px;
       --radius-lg: 14px;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
-
     *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    html { scroll-behavior: smooth; }
     body {
-      margin: 0;
-      background: var(--paper);
-      color: var(--ink);
-      font-family: var(--sans);
-      line-height: 1.55;
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-      text-rendering: optimizeLegibility;
+      margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans);
+      line-height: 1.55; min-height: 100dvh; display: flex; flex-direction: column; overflow-x: hidden;
     }
-
     a { color: inherit; }
-    button, input, textarea { font-family: inherit; }
-    ::selection { background: var(--obsidian); color: var(--paper); }
-
-    .wrap {
-      width: 100%;
-      max-width: 1360px;
-      margin: 0 auto;
-      padding: 0 18px;
-    }
+    button, input, textarea, select { font-family: inherit; }
+    .wrap { width: 100%; max-width: 1360px; margin: 0 auto; padding: 0 18px; }
     @media (min-width: 768px) { .wrap { padding: 0 36px; } }
 
-    /* Masthead */
     header.masthead {
-      position: sticky;
-      top: 0;
-      z-index: 60;
-      background: rgba(246, 243, 236, 0.92);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      position: sticky; top: 0; z-index: 60;
+      background: rgba(246, 243, 236, 0.94); backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--hairline);
     }
-    .masthead-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 13px 0;
-      flex-wrap: wrap;
-    }
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
-    }
+    .masthead-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 13px 0; flex-wrap: wrap; }
+    .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
     .brand-emblem {
-      width: 34px;
-      height: 34px;
-      border: 1px solid var(--obsidian);
-      border-radius: var(--radius);
-      display: grid;
-      place-items: center;
-      background: var(--obsidian);
-      color: var(--paper);
-      transition: background 0.2s var(--ease), color 0.2s var(--ease);
+      width: 34px; height: 34px; border: 1px solid var(--obsidian); border-radius: var(--radius);
+      display: grid; place-items: center; background: var(--obsidian); color: var(--paper);
+      transition: background 0.2s var(--ease), transform 0.2s var(--ease);
     }
-    .brand:hover .brand-emblem {
-      background: var(--signal);
-      border-color: var(--signal);
-    }
-    .brand-text { display: flex; flex-direction: column; }
-    .brand-name {
-      font-size: 17px;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      line-height: 1.1;
-    }
-    .brand-sub {
-      font-family: var(--mono);
-      font-size: 10px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--ink-muted);
-      margin-top: 2px;
-    }
-
-    .api-cluster {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      width: 100%;
-    }
-    @media (min-width: 900px) { .api-cluster { width: auto; } }
+    .brand:hover .brand-emblem { background: var(--signal); border-color: var(--signal); transform: translateY(-1px); }
+    .brand-name { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+    .brand-sub { font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; color: var(--ink-muted); margin-top: 2px; max-width: 580px; }
+    .api-cluster { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; width: 100%; }
+    @media (min-width: 980px) { .api-cluster { width: auto; } }
     .api-field {
-      display: flex;
-      align-items: center;
-      flex: 1 1 230px;
-      border: 1px solid var(--hairline);
-      background: var(--paper-2);
-      border-radius: var(--radius);
-      padding: 2px 6px 2px 10px;
-      gap: 8px;
-      transition: border-color 0.15s ease, background 0.15s ease;
+      display: flex; align-items: center; flex: 1 1 220px; border: 1px solid var(--hairline);
+      background: var(--paper-2); border-radius: var(--radius); padding: 2px 6px 2px 10px; gap: 8px;
     }
-    .api-field:focus-within { border-color: var(--obsidian); background: #fff; }
-    .api-field span {
-      font-family: var(--mono);
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--ink-muted);
-    }
-    .api-field input {
-      flex: 1;
-      min-width: 0;
-      border: 0;
-      background: transparent;
-      color: var(--ink);
-      font-family: var(--mono);
-      font-size: 12px;
-      padding: 6px 4px;
-      outline: none;
-    }
+    .api-field span { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-muted); }
+    .api-field input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font-family: var(--mono); font-size: 12px; padding: 6px 4px; outline: none; }
     .btn-sync {
-      border: 1px solid var(--obsidian);
-      background: transparent;
-      color: var(--obsidian);
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 8px 13px;
-      border-radius: var(--radius);
-      cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
+      border: 1px solid var(--obsidian); background: transparent; color: var(--obsidian);
+      font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 8px 13px; border-radius: var(--radius); cursor: pointer;
+      transition: background 0.16s var(--ease), color 0.16s var(--ease), transform 0.16s var(--ease);
     }
-    .btn-sync:hover { background: var(--obsidian); color: var(--paper); }
-
+    .btn-sync:hover { background: var(--obsidian); color: var(--paper); transform: translateY(-1px); }
+    .btn-sync.primary { background: var(--signal); border-color: var(--signal); color: #fff; }
+    .btn-sync.primary:hover { background: #b93d1b; border-color: #b93d1b; }
     .status-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-family: var(--mono);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      padding: 7px 11px;
-      border: 1px solid var(--hairline);
-      border-radius: var(--radius);
-      background: var(--paper);
-      white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 11px;
+      text-transform: uppercase; letter-spacing: 0.08em; padding: 7px 11px; border: 1px solid var(--hairline);
+      border-radius: var(--radius); background: var(--paper); white-space: nowrap;
     }
     .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--spam-bright); }
     .dot.ok { background: var(--ham-bright); box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18); }
     .dot.err { background: var(--smishing-bright); box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18); }
 
-    /* Tab Strip */
-    .tab-strip {
-      border-top: 1px solid var(--hairline);
-      background: var(--paper);
-    }
-    .tablist {
-      display: flex;
-      gap: 28px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
-    }
+    .tab-strip { border-top: 1px solid var(--hairline); background: var(--paper); }
+    .tablist { display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; }
     .tablist::-webkit-scrollbar { display: none; }
     .tab-btn {
-      position: relative;
-      appearance: none;
-      background: transparent;
-      border: 0;
-      padding: 13px 0;
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      color: var(--ink-muted);
-      cursor: pointer;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: color 0.15s ease;
+      position: relative; appearance: none; background: transparent; border: 0; padding: 12px 0;
+      font-size: 12.5px; font-weight: 600; color: var(--ink-muted); cursor: pointer; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 7px; transition: color 0.16s var(--ease);
     }
     .tab-btn .idx { font-family: var(--mono); font-size: 10px; color: var(--ink-faint); }
-    .tab-btn:hover { color: var(--ink); }
-    .tab-btn[aria-selected="true"] { color: var(--ink); }
+    .tab-btn:hover, .tab-btn[aria-selected="true"] { color: var(--ink); }
     .tab-btn[aria-selected="true"] .idx { color: var(--signal); }
-    .tab-btn[aria-selected="true"]::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 2px;
-      background: var(--signal);
-    }
+    .tab-btn[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--signal); }
 
-    /* Main Panels */
     main { flex: 1; }
     .panel { display: none; }
-    .panel.active { display: block; animation: panelIn 0.24s var(--ease); }
-    @keyframes panelIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    .panel.active { display: block; animation: panelIn 0.25s var(--ease); }
+    @keyframes panelIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Editorial Hero */
-    .hero {
-      padding: 40px 0 34px;
-      border-bottom: 1px solid var(--hairline);
-    }
-    @media (min-width: 768px) { .hero { padding: 56px 0 44px; } }
+    .hero { padding: 38px 0 32px; border-bottom: 1px solid var(--hairline); }
     .kicker {
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--signal);
-      font-weight: 700;
-      margin-bottom: 12px;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--signal); font-weight: 700; margin-bottom: 10px; display: inline-flex; align-items: center; gap: 8px;
     }
-    .kicker::before {
-      content: "";
-      width: 16px;
-      height: 1px;
-      background: var(--signal);
+    .kicker::before { content: ""; width: 16px; height: 1px; background: var(--signal); }
+    .hero-grid { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: end; }
+    @media (min-width: 980px) { .hero-grid { grid-template-columns: 1.45fr 0.55fr; gap: 40px; } }
+    h1.display { margin: 0; font-size: clamp(30px, 4.8vw, 56px); line-height: 1.02; letter-spacing: -0.038em; font-weight: 700; }
+    .hero-copy { margin: 0; font-size: 14.5px; color: var(--ink-muted); max-width: 50ch; }
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .hero-tag { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; padding: 4px 8px; border: 1px solid var(--hairline); background: var(--paper-2); color: var(--ink-muted); }
+
+    .dark-band { background: var(--obsidian); color: var(--ink-light); padding: 42px 0 52px; border-top: 1px solid var(--hairline-dark); border-bottom: 1px solid var(--hairline-dark); }
+    .dark-band .mono-label { color: var(--ink-light-muted); }
+    .dark-band h2 { margin: 6px 0 10px; font-size: clamp(26px, 3.8vw, 42px); letter-spacing: -0.035em; line-height: 1.05; }
+    .dark-band .lead { margin: 0; color: var(--ink-light-muted); max-width: 72ch; font-size: 14.5px; }
+
+    .matrix-4 { display: grid; grid-template-columns: 1fr; margin-top: 22px; border-top: 1px solid var(--hairline-dark); border-left: 1px solid var(--hairline-dark); }
+    @media (min-width: 640px) { .matrix-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .matrix-4 { grid-template-columns: repeat(4, 1fr); } }
+    .cell { padding: 20px; border-right: 1px solid var(--hairline-dark); border-bottom: 1px solid var(--hairline-dark); }
+    .cell .num { font-family: var(--mono); font-size: 11px; color: var(--signal); font-weight: 700; }
+    .cell h3 { margin: 8px 0 6px; font-size: 16px; }
+    .cell p { margin: 0; font-size: 13px; color: var(--ink-light-muted); }
+
+    .stat-strip { display: grid; grid-template-columns: repeat(2, 1fr); margin-top: 20px; border-top: 1px solid var(--hairline-dark); border-left: 1px solid var(--hairline-dark); }
+    @media (min-width: 768px) { .stat-strip { grid-template-columns: repeat(4, 1fr); } }
+    .stat { padding: 18px; border-right: 1px solid var(--hairline-dark); border-bottom: 1px solid var(--hairline-dark); }
+    .stat .k { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-light-muted); }
+    .stat .v { font-family: var(--mono); font-size: clamp(20px, 2.8vw, 30px); font-weight: 700; margin-top: 5px; }
+
+    /* Realistic Pipeline Animations */
+    .flow-strip {
+      position: relative; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      margin-top: 18px; padding: 16px; border: 1px solid var(--hairline-dark);
+      background: rgba(20, 22, 28, 0.9); border-radius: var(--radius); overflow: hidden;
+      font-family: var(--mono); font-size: 12px;
     }
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 20px;
-      align-items: end;
+    .flow-strip::after {
+      content: ""; position: absolute; top: 0; bottom: 0; width: 120px;
+      background: linear-gradient(90deg, transparent, rgba(217, 78, 40, 0.18), rgba(34, 197, 94, 0.14), transparent);
+      animation: packetSweep 4.8s linear infinite; pointer-events: none;
     }
-    @media (min-width: 980px) { .hero-grid { grid-template-columns: 1.45fr 0.55fr; gap: 44px; } }
-    h1.display {
-      margin: 0;
-      font-size: clamp(36px, 6.2vw, 72px);
-      line-height: 0.96;
-      letter-spacing: -0.042em;
-      font-weight: 700;
+    @keyframes packetSweep {
+      0% { left: -140px; }
+      100% { left: 100%; }
     }
-    .hero-copy {
-      margin: 0;
-      font-size: 15px;
-      color: var(--ink-muted);
-      max-width: 44ch;
+    .flow-node {
+      position: relative; z-index: 1; padding: 7px 12px; border: 1px solid var(--hairline-dark);
+      background: var(--obsidian-3); border-radius: var(--radius);
+      transition: border-color 0.25s var(--ease), transform 0.25s var(--ease), background 0.25s var(--ease);
     }
-    .hero-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
+    .flow-node.pulse-stage {
+      border-color: var(--signal); background: #261614; transform: translateY(-2px);
+      box-shadow: 0 0 0 1px rgba(217, 78, 40, 0.35);
     }
-    .hero-tag {
-      font-family: var(--mono);
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      padding: 4px 8px;
-      border: 1px solid var(--hairline);
-      background: var(--paper-2);
-      color: var(--ink-muted);
+    .flow-arrow {
+      position: relative; z-index: 1; color: var(--ink-light-muted);
+      animation: arrowPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes arrowPulse {
+      0%, 100% { opacity: 0.45; transform: translateX(0); }
+      50% { opacity: 1; color: var(--signal); transform: translateX(2px); }
     }
 
-    /* Workbench Split */
-    .workbench {
-      display: grid;
-      grid-template-columns: 1fr;
-      border-bottom: 1px solid var(--hairline);
+    .pipeline-track {
+      display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 20px;
     }
+    @media (min-width: 820px) { .pipeline-track { grid-template-columns: repeat(4, 1fr); } }
+    .pipe-step {
+      position: relative; background: var(--obsidian-2); border: 1px solid var(--hairline-dark);
+      border-radius: var(--radius); padding: 16px; transition: border-color 0.25s var(--ease), transform 0.25s var(--ease);
+    }
+    .pipe-step.active-stage {
+      border-color: var(--ham-bright);
+      box-shadow: inset 0 2px 0 var(--ham-bright);
+      transform: translateY(-2px);
+    }
+    .pipe-step .step-top { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 10px; color: var(--signal); }
+    .pipe-step .step-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--hairline-dark); }
+    .pipe-step.active-stage .step-dot { background: var(--ham-bright); animation: pingDot 1.4s ease-out infinite; }
+    @keyframes pingDot {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.65); }
+      100% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+    }
+    .pipe-step h4 { margin: 8px 0 5px; font-size: 15px; color: var(--ink-light); }
+    .pipe-step p { margin: 0; font-size: 12.5px; color: var(--ink-light-muted); }
+
+    .chart-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+    .chart-legend { display: flex; gap: 18px; flex-wrap: wrap; font-family: var(--mono); font-size: 11px; color: var(--ink-light-muted); }
+    .chart-legend span { display: inline-flex; align-items: center; gap: 7px; }
+    .chart-legend i { width: 14px; height: 3px; display: inline-block; }
+    svg.chart-svg { width: 100%; height: auto; aspect-ratio: 1160 / 340; display: block; margin-top: 10px; border: 1px solid var(--hairline-dark); background: var(--obsidian-2); }
+
+    .content-grid { display: grid; grid-template-columns: 1fr; gap: 24px; padding: 32px 0 44px; }
+    @media (min-width: 960px) { .content-grid { grid-template-columns: 1fr 1fr; gap: 32px; } }
+    .card { background: var(--paper-2); border: 1px solid var(--hairline); border-radius: var(--radius); padding: 20px 22px; transition: transform 0.2s var(--ease), border-color 0.2s var(--ease); }
+    .card:hover { transform: translateY(-2px); border-color: var(--hairline-strong); }
+    .card h3 { margin: 0 0 8px; font-size: 15px; letter-spacing: -0.01em; }
+    .card p { margin: 0 0 10px; font-size: 13.5px; color: var(--ink-muted); }
+    .card p:last-child { margin-bottom: 0; }
+    .card ul { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--ink-muted); display: grid; gap: 6px; }
+    .mono-label { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-muted); font-weight: 600; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 420px; background: #fff; border: 1px solid var(--hairline); }
+    th, td { padding: 10px; border-bottom: 1px solid var(--hairline); text-align: left; vertical-align: top; }
+    th { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-muted); background: var(--paper-2); }
+    td.mono { font-family: var(--mono); }
+    .mono-panel { padding: 12px 14px; background: var(--obsidian); color: var(--ink-light); font-family: var(--mono); font-size: 12px; border-radius: var(--radius); word-break: break-word; white-space: pre-wrap; }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    .chip { font-family: var(--mono); font-size: 11px; padding: 5px 10px; border: 1px solid var(--hairline); background: #fff; border-radius: var(--radius); }
+    .split-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .split-pill { font-family: var(--mono); font-size: 12px; font-weight: 600; padding: 6px 11px; border: 1px solid var(--obsidian); background: #fff; border-radius: var(--radius); }
+    .status-note { padding: 14px 16px; border-left: 3px solid var(--signal); background: #fff; border-top: 1px solid var(--hairline); border-right: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); font-size: 13.5px; color: var(--ink-muted); }
+    details.raw-drawer { margin-top: 12px; }
+    details.raw-drawer summary { cursor: pointer; font-family: var(--mono); font-size: 11px; color: var(--ink-muted); }
+
+    /* XAI Executive Presentation */
+    .xai-sheet { background: #fff; border: 1px solid var(--hairline-strong); border-left: 5px solid var(--smishing); border-radius: var(--radius); padding: 22px 24px; }
+    .xai-sheet.ham { border-left-color: var(--ham); }
+    .xai-sheet.spam { border-left-color: var(--spam); }
+    .xai-sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1px solid var(--hairline); }
+    .xai-verdict { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; text-transform: uppercase; color: var(--smishing); }
+    .xai-sheet.ham .xai-verdict { color: var(--ham); }
+    .xai-sheet.spam .xai-verdict { color: var(--spam); }
+    .xai-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .xai-kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 16px 0; }
+    .xai-kv div { background: var(--paper-2); padding: 11px 13px; border: 1px solid var(--hairline); }
+    .xai-kv .k { font-family: var(--mono); font-size: 10px; text-transform: uppercase; color: var(--ink-muted); }
+    .xai-kv .v { font-family: var(--mono); font-size: 15px; font-weight: 700; margin-top: 3px; }
+
+    /* Workbench / Analyze Message */
+    .workbench { display: grid; grid-template-columns: 1fr; border-bottom: 1px solid var(--hairline); }
     @media (min-width: 1000px) { .workbench { grid-template-columns: 1.04fr 0.96fr; } }
     .pane { padding: 28px 0; }
     @media (min-width: 1000px) {
-      .pane.left { padding: 36px 38px 36px 0; border-right: 1px solid var(--hairline); }
-      .pane.right { padding: 36px 0 36px 38px; }
+      .pane.left { padding: 34px 36px 34px 0; border-right: 1px solid var(--hairline); }
+      .pane.right { padding: 34px 0 34px 36px; }
     }
-
-    .label-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-    .mono-label {
-      font-family: var(--mono);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--ink-muted);
-      font-weight: 600;
-    }
-    .presets {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 18px;
-    }
-    .preset {
-      border: 1px solid var(--hairline);
-      background: transparent;
-      color: var(--ink);
-      font-size: 12px;
-      font-weight: 500;
-      padding: 6px 11px;
-      border-radius: var(--radius);
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
+    .label-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .preset { border: 1px solid var(--hairline); background: transparent; color: var(--ink); font-size: 12px; padding: 6px 11px; border-radius: var(--radius); cursor: pointer; }
     .preset:hover { border-color: var(--obsidian); background: var(--paper-2); }
-    .preset.active {
-      background: var(--obsidian);
-      color: var(--paper);
-      border-color: var(--obsidian);
-    }
-
+    .preset.active { background: var(--obsidian); color: var(--paper); border-color: var(--obsidian); }
     textarea.composer, input.header-input {
-      width: 100%;
-      background: var(--paper-2);
-      border: 1px solid var(--hairline);
-      border-radius: var(--radius);
-      color: var(--ink);
-      font-size: 15px;
-      padding: 14px 16px;
-      outline: none;
-      resize: vertical;
-      transition: border-color 0.15s ease, background 0.15s ease;
+      width: 100%; background: var(--paper-2); border: 1px solid var(--hairline); border-radius: var(--radius);
+      color: var(--ink); font-size: 14.5px; padding: 13px 15px; outline: none; resize: vertical;
     }
-    textarea.composer:focus, input.header-input:focus {
-      border-color: var(--obsidian);
-      background: #fff;
-    }
-
-    .composer-foot {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-      margin-top: 14px;
-    }
+    .composer-foot { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
     @media (min-width: 600px) { .composer-foot { grid-template-columns: 1fr auto; align-items: end; } }
     .gloss-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--mono);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--ink-muted);
-      padding: 11px 13px;
-      border: 1px solid var(--hairline);
-      border-radius: var(--radius);
-      cursor: pointer;
-      user-select: none;
-      white-space: nowrap;
-      background: var(--paper-2);
+      display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px;
+      text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); padding: 11px 13px;
+      border: 1px solid var(--hairline); border-radius: var(--radius); background: var(--paper-2); cursor: pointer;
     }
-
-    .action-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 10px;
-      margin-top: 14px;
-    }
+    .composer-actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: 12px; }
     .btn-run {
-      width: 100%;
-      background: var(--obsidian);
-      color: var(--paper);
-      border: 1px solid var(--obsidian);
-      border-radius: var(--radius);
-      padding: 14px 20px;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      transition: background 0.16s ease, border-color 0.16s ease;
+      width: 100%; background: var(--obsidian); color: var(--paper); border: 1px solid var(--obsidian);
+      border-radius: var(--radius); padding: 13px 18px; font-size: 12.5px; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; display: flex; justify-content: space-between;
     }
     .btn-run:hover { background: var(--signal); border-color: var(--signal); color: #fff; }
-    .btn-run:disabled { opacity: 0.55; cursor: wait; }
     .btn-clear {
-      background: transparent;
-      color: var(--ink);
-      border: 1px solid var(--hairline-strong);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
+      background: transparent; color: var(--ink); border: 1px solid var(--hairline-strong); border-radius: var(--radius);
+      padding: 13px 15px; font-family: var(--mono); font-size: 11px; font-weight: 600; text-transform: uppercase; cursor: pointer;
     }
     .btn-clear:hover { background: var(--obsidian); color: var(--paper); }
-
-    .err-box {
-      margin-top: 12px;
-      padding: 12px 14px;
-      border-left: 3px solid var(--smishing);
-      background: var(--smishing-soft);
-      font-size: 13px;
-      display: none;
-    }
+    .err-box { margin-top: 12px; padding: 12px 14px; border-left: 3px solid var(--smishing); background: rgba(198,40,40,0.14); font-size: 13px; display: none; }
     .err-box.show { display: block; }
 
-    /* Verdict Readout */
-    .verdict-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 16px;
-      padding-bottom: 18px;
-      border-bottom: 1px solid var(--hairline);
-      flex-wrap: wrap;
-    }
-    .verdict-word {
-      font-size: clamp(32px, 5vw, 52px);
-      font-weight: 700;
-      letter-spacing: -0.04em;
-      line-height: 1;
-      text-transform: uppercase;
-    }
-    .verdict-word.ham { color: var(--ham); }
-    .verdict-word.spam { color: var(--spam); }
-    .verdict-word.smishing { color: var(--smishing); }
-
-    .risk-readout { text-align: right; }
-    .risk-val { font-family: var(--mono); font-size: 32px; font-weight: 700; line-height: 1; }
-    .meter {
-      height: 5px;
-      background: var(--paper-2);
-      margin-top: 14px;
-      position: relative;
-      overflow: hidden;
-    }
-    .meter > i {
-      display: block;
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--ham), var(--spam), var(--signal));
-      transition: width 0.35s var(--ease);
-    }
-
-    .prob-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      border-bottom: 1px solid var(--hairline);
-    }
-    .prob-cell {
-      padding: 16px 0;
-      border-right: 1px solid var(--hairline);
-    }
-    .prob-cell:last-child { border-right: 0; }
-    .prob-cell:not(:first-child) { padding-left: 16px; }
-    .prob-cell .p-num { font-family: var(--mono); font-size: 22px; font-weight: 700; margin-top: 4px; }
-    .prob-cell .p-bar { height: 3px; background: var(--paper-2); margin-top: 8px; overflow: hidden; }
+    .verdict-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--hairline); flex-wrap: wrap; }
+    .verdict-word { font-size: clamp(32px, 5vw, 48px); font-weight: 700; letter-spacing: -0.04em; line-height: 1; text-transform: uppercase; }
+    .verdict-word.ham { color: var(--ham); } .verdict-word.spam { color: var(--spam); } .verdict-word.smishing { color: var(--smishing); }
+    .risk-val { font-family: var(--mono); font-size: 30px; font-weight: 700; line-height: 1; text-align: right; }
+    .meter { height: 5px; background: var(--paper-2); margin-top: 12px; overflow: hidden; }
+    .meter > i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--ham), var(--spam), var(--signal)); transition: width 0.35s var(--ease); }
+    .prob-strip { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--hairline); }
+    .prob-cell { padding: 14px 0; border-right: 1px solid var(--hairline); }
+    .prob-cell:last-child { border-right: 0; } .prob-cell:not(:first-child) { padding-left: 14px; }
+    .prob-cell .p-num { font-family: var(--mono); font-size: 21px; font-weight: 700; margin-top: 4px; }
+    .prob-cell .p-bar { height: 3px; background: var(--paper-2); margin-top: 7px; overflow: hidden; }
     .prob-cell .p-bar > i { display: block; height: 100%; width: 0%; transition: width 0.35s var(--ease); }
 
-    /* Plain-Language XAI Box */
-    .xai {
-      margin-top: 20px;
-      padding: 18px 20px;
-      background: var(--paper-2);
-      border: 1px solid var(--hairline);
-      border-left: 4px solid var(--obsidian);
-    }
-    .xai.ham { border-left-color: var(--ham); background: rgba(31, 122, 85, 0.05); }
-    .xai.spam { border-left-color: var(--spam); background: rgba(184, 134, 11, 0.06); }
-    .xai.smishing { border-left-color: var(--smishing); background: rgba(198, 40, 40, 0.06); }
-    .xai-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
-    }
-    .xai-title {
-      font-family: var(--mono);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      font-weight: 700;
-    }
+    .xai { margin-top: 18px; padding: 16px 18px; background: var(--paper-2); border: 1px solid var(--hairline); border-left: 4px solid var(--obsidian); }
+    .xai.ham { border-left-color: var(--ham); } .xai.spam { border-left-color: var(--spam); } .xai.smishing { border-left-color: var(--smishing); }
+    .xai-top { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
+    .xai-title { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 700; }
     .xai-conf { font-family: var(--mono); font-size: 11px; color: var(--ink-muted); }
-    .xai-lead { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
-    .xai-list {
-      margin: 10px 0 0;
-      padding-left: 18px;
-      display: grid;
-      gap: 5px;
-      font-size: 13px;
-      color: var(--ink-muted);
-    }
-    .xai-action {
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid var(--hairline);
-      font-size: 13px;
-    }
-
-    .telemetry-line {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 18px;
-      margin-top: 18px;
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--ink-muted);
-    }
+    .xai-lead { margin: 0; font-size: 14.5px; font-weight: 600; }
+    .xai-list { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--ink-muted); }
+    .xai-action { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--hairline); font-size: 13px; }
+    .telemetry-line { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 16px; font-family: var(--mono); font-size: 11px; color: var(--ink-muted); }
     .telemetry-line strong { color: var(--ink); }
+    .audit-band { padding: 32px 0 46px; }
+    .audit-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
+    .audit-empty { padding: 18px; border: 1px dashed var(--hairline-strong); font-family: var(--mono); font-size: 12px; color: var(--ink-muted); background: var(--paper-2); }
 
-    .mono-panel {
-      margin-top: 12px;
-      padding: 12px 14px;
-      background: var(--obsidian);
-      color: var(--ink-light);
-      font-family: var(--mono);
-      font-size: 12px;
-      border-radius: var(--radius);
-      word-break: break-word;
-    }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-    .chip {
-      font-family: var(--mono);
-      font-size: 11px;
-      padding: 4px 9px;
-      border: 1px solid var(--hairline);
-      background: var(--paper-2);
-    }
+    .dev-band { padding: 44px 0 60px; }
+    .dev-grid { display: grid; grid-template-columns: 1fr; gap: 30px; border-top: 1px solid var(--hairline); padding-top: 34px; align-items: center; }
+    @media (min-width: 860px) { .dev-grid { grid-template-columns: 240px 1fr; gap: 44px; } }
+    .profile-frame { position: relative; aspect-ratio: 1 / 1; max-width: 240px; width: 100%; border: 1px solid var(--hairline-strong); background: linear-gradient(180deg, var(--paper-2), var(--paper-3)); border-radius: var(--radius-lg); display: grid; place-items: center; }
+    .profile-ring { width: 118px; height: 118px; border-radius: 999px; border: 1.5px dashed rgba(12,13,16,0.34); display: grid; place-items: center; background: rgba(246,243,236,0.75); }
+    .dev-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .dev-link { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-family: var(--mono); font-size: 12px; font-weight: 600; text-transform: uppercase; padding: 11px 16px; border: 1px solid var(--obsidian); border-radius: var(--radius); }
+    .dev-link:hover { background: var(--obsidian); color: var(--paper); }
+    .dev-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--hairline); }
+    .dev-meta .k { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-muted); }
+    .dev-meta .v { font-size: 13.5px; font-weight: 600; margin-top: 3px; }
 
-    /* Batch / Audit Strip under Workbench */
-    .audit-band {
-      padding: 36px 0 48px;
+    /* Printable XAI PDF Modal */
+    .pdf-modal {
+      position: fixed; inset: 0; z-index: 120; display: none;
+      align-items: center; justify-content: center; padding: 20px;
+      background: rgba(12, 13, 16, 0.65); backdrop-filter: blur(6px);
     }
-    .audit-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
+    .pdf-modal.open { display: flex; }
+    .pdf-paper {
+      width: 100%; max-width: 780px; max-height: 90dvh; overflow: auto;
+      background: #fff; color: var(--ink); border: 1px solid var(--obsidian);
+      border-radius: var(--radius); padding: 32px; box-shadow: 0 28px 80px rgba(0,0,0,0.35);
     }
-    .audit-empty {
-      padding: 22px;
-      border: 1px dashed var(--hairline-strong);
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--ink-muted);
-      background: var(--paper-2);
+    @media print {
+      body * { visibility: hidden; }
+      .pdf-modal, .pdf-modal * { visibility: visible; }
+      .pdf-modal { position: static; background: none; display: block !important; padding: 0; }
+      .pdf-paper { border: 0; box-shadow: none; max-height: none; padding: 0; }
+      .no-print { display: none !important; }
     }
 
-    /* Dark Obsidian Bands */
-    .dark-band {
-      background: var(--obsidian);
-      color: var(--ink-light);
-      padding: 46px 0 58px;
-      border-top: 1px solid var(--hairline-dark);
-      border-bottom: 1px solid var(--hairline-dark);
-    }
-    .dark-band .mono-label { color: var(--ink-light-muted); }
-    .dark-band h2 {
-      margin: 6px 0 10px;
-      font-size: clamp(30px, 4.6vw, 48px);
-      letter-spacing: -0.036em;
-      line-height: 1.03;
-    }
-    .dark-band .lead { margin: 0; color: var(--ink-light-muted); max-width: 64ch; font-size: 15px; }
-
-    .matrix-4 {
-      display: grid;
-      grid-template-columns: 1fr;
-      margin-top: 28px;
-      border-top: 1px solid var(--hairline-dark);
-      border-left: 1px solid var(--hairline-dark);
-    }
-    @media (min-width: 640px) { .matrix-4 { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 1024px) { .matrix-4 { grid-template-columns: repeat(4, 1fr); } }
-    .cell {
-      padding: 24px;
-      border-right: 1px solid var(--hairline-dark);
-      border-bottom: 1px solid var(--hairline-dark);
-      background: linear-gradient(180deg, rgba(255,255,255,0.015), transparent);
-    }
-    .cell .num { font-family: var(--mono); font-size: 11px; color: var(--signal); font-weight: 700; }
-    .cell h3 { margin: 10px 0 6px; font-size: 17px; letter-spacing: -0.02em; }
-    .cell p { margin: 0; font-size: 13px; color: var(--ink-light-muted); }
-
-    .stat-strip {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      margin-top: 24px;
-      border-top: 1px solid var(--hairline-dark);
-      border-left: 1px solid var(--hairline-dark);
-    }
-    @media (min-width: 768px) { .stat-strip { grid-template-columns: repeat(4, 1fr); } }
-    .stat {
-      padding: 20px;
-      border-right: 1px solid var(--hairline-dark);
-      border-bottom: 1px solid var(--hairline-dark);
-    }
-    .stat .k { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-light-muted); }
-    .stat .v { font-family: var(--mono); font-size: clamp(22px, 3vw, 32px); font-weight: 700; margin-top: 6px; }
-
-    .chart-toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 24px;
-    }
-    .chart-legend {
-      display: flex;
-      gap: 18px;
-      flex-wrap: wrap;
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--ink-light-muted);
-    }
-    .chart-legend span { display: inline-flex; align-items: center; gap: 7px; }
-    .chart-legend i { width: 14px; height: 3px; display: inline-block; }
-
-    svg.chart-svg {
-      width: 100%;
-      height: auto;
-      aspect-ratio: 1160 / 320;
-      display: block;
-      margin-top: 12px;
-      border: 1px solid var(--hairline-dark);
-      background: var(--obsidian-2);
-    }
-
-    /* Tables */
-    .table-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 32px;
-      padding: 38px 0 54px;
-    }
-    @media (min-width: 960px) { .table-grid { grid-template-columns: 1fr 1fr; gap: 44px; } }
-    .table-scroll { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 420px; }
-    th, td { padding: 11px 10px; border-bottom: 1px solid var(--hairline); text-align: left; }
-    th { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-muted); }
-    td.mono { font-family: var(--mono); }
-
-    /* Developer Section with Empty Profile Icon */
-    .dev-band { padding: 48px 0 68px; }
-    .dev-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 32px;
-      border-top: 1px solid var(--hairline);
-      padding-top: 38px;
-      align-items: center;
-    }
-    @media (min-width: 860px) { .dev-grid { grid-template-columns: 280px 1fr; gap: 52px; } }
-
-    .profile-frame {
-      position: relative;
-      aspect-ratio: 1 / 1;
-      max-width: 280px;
-      width: 100%;
-      border: 1px solid var(--hairline-strong);
-      background:
-        radial-gradient(circle at 50% 35%, rgba(217, 78, 40, 0.14), transparent 62%),
-        linear-gradient(180deg, var(--paper-2), var(--paper-3));
-      border-radius: var(--radius-lg);
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      box-shadow: 0 20px 44px rgba(12, 13, 16, 0.08);
-    }
-    .profile-frame::after {
-      content: "PROFILE";
-      position: absolute;
-      bottom: 12px;
-      left: 14px;
-      font-family: var(--mono);
-      font-size: 10px;
-      letter-spacing: 0.14em;
-      color: var(--ink-muted);
-    }
-    .profile-ring {
-      width: 132px;
-      height: 132px;
-      border-radius: 999px;
-      border: 1.5px dashed rgba(12, 13, 16, 0.34);
-      display: grid;
-      place-items: center;
-      background: rgba(246, 243, 236, 0.72);
-      transition: transform 0.3s var(--ease), border-color 0.3s var(--ease);
-    }
-    .profile-frame:hover .profile-ring {
-      transform: scale(1.04);
-      border-color: var(--signal);
-    }
-
-    .dev-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
-    .dev-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      text-decoration: none;
-      font-family: var(--mono);
-      font-size: 12px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      padding: 12px 18px;
-      border: 1px solid var(--obsidian);
-      border-radius: var(--radius);
-      transition: all 0.16s ease;
-    }
-    .dev-link:hover { background: var(--obsidian); color: var(--paper); transform: translateY(-1px); }
-
-    .dev-meta {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-top: 24px;
-      padding-top: 20px;
-      border-top: 1px solid var(--hairline);
-    }
-    .dev-meta-item .k { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-muted); }
-    .dev-meta-item .v { font-size: 14px; font-weight: 600; margin-top: 3px; }
-
-    /* Footer */
-    footer.colophon {
-      background: var(--obsidian);
-      color: var(--ink-light-muted);
-      border-top: 1px solid var(--hairline-dark);
-      padding: 24px 0;
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.06em;
-      margin-top: auto;
-    }
-    .colophon-inner {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 14px;
-    }
+    footer.colophon { background: var(--obsidian); color: var(--ink-light-muted); border-top: 1px solid var(--hairline-dark); padding: 22px 0; font-family: var(--mono); font-size: 11px; margin-top: auto; }
+    .colophon-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
     .colophon a { color: var(--paper); text-decoration: none; }
-    .colophon a:hover { color: var(--signal); }
   </style>
 </head>
 <body>
@@ -814,21 +350,17 @@
             </svg>
           </span>
           <span class="brand-text">
-            <span class="brand-name">Indic Smishing Guard</span>
-            <span class="brand-sub">SentinelChain Static Workbench</span>
+            <span class="brand-name">SMISHING DETECTION FRAMEWORK</span>
+            <span class="brand-sub">An Adversarially Robust and Explainable Hybrid Framework for Smishing Detection with Cross-Dataset Evaluation</span>
           </span>
         </a>
-
         <div class="api-cluster">
           <div class="api-field">
             <span>Endpoint</span>
             <input id="apiBase" type="text" value="" placeholder="Same-origin API" spellcheck="false" />
           </div>
           <button class="btn-sync" id="refreshBtn" type="button">Sync</button>
-          <div class="status-chip">
-            <span class="dot" id="healthDot"></span>
-            <span id="healthText">Checking</span>
-          </div>
+          <div class="status-chip"><span class="dot" id="healthDot"></span><span id="healthText">Checking</span></div>
         </div>
       </div>
 
@@ -836,9 +368,16 @@
         <div class="tablist" role="tablist">
           <button class="tab-btn" role="tab" id="tab-dashboard" aria-controls="panel-dashboard" aria-selected="true" data-tab="dashboard"><span class="idx">01</span>Dashboard</button>
           <button class="tab-btn" role="tab" id="tab-methodology" aria-controls="panel-methodology" aria-selected="false" data-tab="methodology"><span class="idx">02</span>Methodology &amp; Working</button>
-          <button class="tab-btn" role="tab" id="tab-training" aria-controls="panel-training" aria-selected="false" data-tab="training"><span class="idx">03</span>Loss, Epochs &amp; Curve</button>
-          <button class="tab-btn" role="tab" id="tab-accuracy" aria-controls="panel-accuracy" aria-selected="false" data-tab="accuracy"><span class="idx">04</span>Model Accuracy</button>
-          <button class="tab-btn" role="tab" id="tab-developer" aria-controls="panel-developer" aria-selected="false" data-tab="developer"><span class="idx">05</span>Developer</button>
+          <button class="tab-btn" role="tab" id="tab-pipeline" aria-controls="panel-pipeline" aria-selected="false" data-tab="pipeline"><span class="idx">02B</span>Pipeline Explained</button>
+          <button class="tab-btn" role="tab" id="tab-xai" aria-controls="panel-xai" aria-selected="false" data-tab="xai"><span class="idx">03</span>LIME Explainability</button>
+          <button class="tab-btn" role="tab" id="tab-robustness" aria-controls="panel-robustness" aria-selected="false" data-tab="robustness"><span class="idx">04</span>Adversarial Robustness</button>
+          <button class="tab-btn" role="tab" id="tab-training" aria-controls="panel-training" aria-selected="false" data-tab="training"><span class="idx">05</span>Loss, Epochs &amp; Curve</button>
+          <button class="tab-btn" role="tab" id="tab-accuracy" aria-controls="panel-accuracy" aria-selected="false" data-tab="accuracy"><span class="idx">06</span>Model Accuracy</button>
+          <button class="tab-btn" role="tab" id="tab-datasets" aria-controls="panel-datasets" aria-selected="false" data-tab="datasets"><span class="idx">07</span>Dataset Audit</button>
+          <button class="tab-btn" role="tab" id="tab-cross" aria-controls="panel-cross" aria-selected="false" data-tab="cross"><span class="idx">08</span>Cross-Dataset Eval</button>
+          <button class="tab-btn" role="tab" id="tab-repro" aria-controls="panel-repro" aria-selected="false" data-tab="repro"><span class="idx">09</span>Reproducibility</button>
+          <button class="tab-btn" role="tab" id="tab-analyze" aria-controls="panel-analyze" aria-selected="false" data-tab="analyze"><span class="idx">10</span>Analyze Message</button>
+          <button class="tab-btn" role="tab" id="tab-developer" aria-controls="panel-developer" aria-selected="false" data-tab="developer"><span class="idx">11</span>Developer</button>
         </div>
       </nav>
     </div>
@@ -848,29 +387,431 @@
     <!-- 01. DASHBOARD -->
     <section id="panel-dashboard" class="panel active" role="tabpanel" aria-labelledby="tab-dashboard">
       <div class="wrap hero">
-        <div class="kicker">SentinelChain Editorial System</div>
+        <div class="kicker">M.Tech Cyber Security · Research Overview</div>
         <div class="hero-grid">
           <div>
-            <h1 class="display">Signal over noise in Indic messaging.</h1>
+            <h1 class="display">An Adversarially Robust and Explainable Hybrid Framework for Smishing Detection with Cross-Dataset Evaluation</h1>
             <div class="hero-badges">
-              <span class="hero-tag">Hybrid TF-IDF + SVD</span>
-              <span class="hero-tag">Calibrated MLP</span>
-              <span class="hero-tag">Plain-Language XAI</span>
-              <span class="hero-tag">Static Zero-Build</span>
+              <span class="hero-tag">Ham · Spam · Smishing</span>
+              <span class="hero-tag">Hybrid Feature Fusion</span>
+              <span class="hero-tag">LIME &amp; Signal XAI</span>
+              <span class="hero-tag">Cross-Dataset Provenance</span>
             </div>
           </div>
           <p class="hero-copy">
-            Adversarial-aware triage across English and Indic scripts—separating safe notes, promotional spam, and credential traps with clear explanations.
+            Research overview and live-backend telemetry workbench. Inspect architecture, animated pipeline stages, explainability, adversarial perturbations, training curves, dataset audits, and cross-dataset limits, then run live text inference in <strong>10 · Analyze Message</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div class="dark-band">
+        <div class="wrap">
+          <div class="kicker">Research Scope &amp; Objectives</div>
+          <h2>Why hybrid, explainable SMS defense matters.</h2>
+          <p class="lead">
+            Smishing attacks in India and multilingual environments combine urgency, OTP/KYC coercion, lookalike domains, and script mixing. This workbench separates live FastAPI outputs, saved evaluation artifacts, and unverified paper claims.
+          </p>
+          <div class="stat-strip">
+            <div class="stat"><div class="k">API Model State</div><div class="v" id="dModelState">—</div></div>
+            <div class="stat"><div class="k">Session Analyzed</div><div class="v" id="dSessionCount">0</div></div>
+            <div class="stat"><div class="k">Session Split</div><div class="v" id="dSessionSplit" style="font-size:16px;">H:0 · Sp:0 · Sm:0</div></div>
+            <div class="stat"><div class="k">Artifacts Dir</div><div class="v" id="dArtifactsDir" style="font-size:12px;word-break:break-all;">—</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap content-grid">
+        <div class="card">
+          <h3>Research Problem &amp; Core Contributions</h3>
+          <p>Conventional SMS filters struggle when attackers use Unicode homoglyphs, zero-width characters, defanged links, or code-mixed Indic phrasing.</p>
+          <ul>
+            <li><strong>Multi-class triage:</strong> Separates legitimate messages (Ham), commercial promotions (Spam), and credential/payment traps (Smishing).</li>
+            <li><strong>Explainability:</strong> Pairs model outputs with sanitized signal explanations and a downloadable PDF report in Tab 03.</li>
+            <li><strong>Audit discipline:</strong> Distinguishes softmax probabilities, heuristic risk scores, and historical artifact metrics.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Quick Module Guide</h3>
+          <ul>
+            <li><strong>02 · Methodology:</strong> Animated hybrid pipeline with preprocessing, TF-IDF, Sentence-BERT, handcrafted SMS signals, fusion, and MLP workflow.</li>
+            <li><strong>02B · Pipeline Explained:</strong> Stage-by-stage walkthrough of SMS ingestion and scoring with live stage highlighting.</li>
+            <li><strong>03 · LIME Explainability:</strong> Clean executive AI summary plus PDF, Markdown, and JSON report downloads.</li>
+            <li><strong>04–06 · Robustness, Training &amp; Accuracy:</strong> Perturbation vectors, interactive epoch graph, per-class scores, and LODO tables.</li>
+            <li><strong>07–09 · Audits &amp; Reproducibility:</strong> Label-space caveats across D1–D6 and <code>neardup_s0–s4</code> tracking.</li>
+            <li><strong>10 · Analyze Message:</strong> Interactive SMS analyzer with presets and session audit log.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. METHODOLOGY & WORKING -->
+    <section id="panel-methodology" class="panel" role="tabpanel" aria-labelledby="tab-methodology">
+      <div class="dark-band">
+        <div class="wrap">
+          <div class="kicker">02 · Methodology &amp; Working</div>
+          <h2>End-to-end hybrid pipeline.</h2>
+          <p class="lead">Documents each stage from SMS ingestion to MLP classification and explainability, highlighting where the local D1 implementation differs from paper descriptions.</p>
+          <div class="flow-strip" id="methodologyFlow" aria-label="Animated hybrid detection pipeline">
+            <span class="flow-node" data-stage="0">Input SMS</span><span class="flow-arrow">→</span>
+            <span class="flow-node" data-stage="1">Preprocessing</span><span class="flow-arrow">→</span>
+            <span class="flow-node" data-stage="2">TF-IDF + MiniLM + Handcrafted</span><span class="flow-arrow">→</span>
+            <span class="flow-node" data-stage="3">Feature Fusion</span><span class="flow-arrow">→</span>
+            <span class="flow-node" data-stage="4">MLP Classifier</span><span class="flow-arrow">→</span>
+            <span class="flow-node" data-stage="5">Prediction</span><span class="flow-arrow">→</span>
+            <span class="flow-node" data-stage="6">Explainability</span>
+          </div>
+          <div class="matrix-4">
+            <div class="cell"><div class="num">01 / CLEAN &amp; ROUTE</div><h3>Sanitization &amp; Scripts</h3><p>Removes zero-width markers, folds confusable homoglyphs, deobfuscates URLs, and tracks Indic script ratios.</p></div>
+            <div class="cell"><div class="num">02 / REPRESENTATION</div><h3>Lexical &amp; Semantic</h3><p>Word 1–2 n-grams (5,000 cap) with TF-IDF paired with frozen Sentence-BERT MiniLM (384 dims).</p></div>
+            <div class="cell"><div class="num">03 / FUSION</div><h3>Feature Concatenation</h3><p>Local D1 records 5,000 + 384 + 11 = 5,395 inputs; paper PCA/scaling order conflicts across sections.</p></div>
+            <div class="cell"><div class="num">04 / DECISION LAYER</div><h3>MLP &amp; Intent Rules</h3><p>Produces ham/spam/smishing probabilities and separates promotional spam from credential coercion.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="wrap content-grid">
+        <div class="card">
+          <h3>Feature Families &amp; Calibration</h3>
+          <p>Handcrafted SMS extractors capture OTP/KYC keywords, courier/AWB lures, UPI/bank references, urgency cues, URL/domain anomalies, and sender-header risk.</p>
+          <ul>
+            <li><strong>Softmax probability:</strong> Classifier output across Ham, Spam, and Smishing.</li>
+            <li><strong>Heuristic risk score:</strong> Combines smishing probability, weighted spam contribution, and domain risk flags.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Paper vs. Local Protocol Notes</h3>
+          <p>Published descriptions mention stratified splits, train-only SMOTE, Optuna, and 5-fold CV, whereas the local baseline is documented as group-aware and no-SMOTE.</p>
+          <ul>
+            <li>No automatic retraining is triggered by the dashboard.</li>
+            <li>Existing FastAPI endpoints (<code>/health</code>, <code>/metrics</code>, <code>/analyze</code>) remain unchanged.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02B. PIPELINE EXPLAINED -->
+    <section id="panel-pipeline" class="panel" role="tabpanel" aria-labelledby="tab-pipeline">
+      <div class="dark-band">
+        <div class="wrap">
+          <div class="kicker">02B · Pipeline Explained</div>
+          <h2>Interactive stage-by-stage walkthrough.</h2>
+          <p class="lead">Follows how a pasted or preset SMS moves through the FastAPI <code>/analyze</code> pipeline.</p>
+          <div class="flow-strip" id="explainedFlow" aria-label="Interactive pipeline stages">
+            <span class="flow-node" data-pstep="0">1. Sanitizer</span><span class="flow-arrow">→</span>
+            <span class="flow-node" data-pstep="1">2. Lang Router</span><span class="flow-arrow">→</span>
+            <span class="flow-node" data-pstep="2">3. Fusion Vector</span><span class="flow-arrow">→</span>
+            <span class="flow-node" data-pstep="3">4. MLP + Rules</span><span class="flow-arrow">→</span>
+            <span class="flow-node" data-pstep="4">5. XAI &amp; PDF</span>
+          </div>
+          <div class="pipeline-track" id="pipelineTrack">
+            <article class="pipe-step active-stage" data-pstep="0">
+              <div class="step-top"><span>STAGE 01 · SANITIZE</span><span class="step-dot"></span></div>
+              <h4>TextSanitizer</h4>
+              <p>Strips zero-width evasion characters, folds homoglyphs, deobfuscates URLs, and flags Bangla script.</p>
+            </article>
+            <article class="pipe-step" data-pstep="1">
+              <div class="step-top"><span>STAGE 02 · ROUTE</span><span class="step-dot"></span></div>
+              <h4>LanguageRouter &amp; Extractor</h4>
+              <p>Detects primary script, code-mix dialect, and extracts OTP, KYC, courier, UPI, promo, and domain cues.</p>
+            </article>
+            <article class="pipe-step" data-pstep="2">
+              <div class="step-top"><span>STAGE 03 · FUSION</span><span class="step-dot"></span></div>
+              <h4>Hybrid Fusion</h4>
+              <p>Transforms text and sender header via <code>fusion_pipeline.joblib</code> into a combined feature representation.</p>
+            </article>
+            <article class="pipe-step" data-pstep="3">
+              <div class="step-top"><span>STAGE 04 · SCORE</span><span class="step-dot"></span></div>
+              <h4>MLP + Rules</h4>
+              <p>Scores classes with <code>smishing_mlp.joblib</code> and blends promotional spam and coercion guards.</p>
+            </article>
+          </div>
+          <div class="xai-actions">
+            <button class="btn-sync primary" id="togglePipelineAnimBtn" type="button">Pause Animation</button>
+            <button class="btn-sync" style="background:var(--paper);color:var(--obsidian);border-color:var(--paper);" id="jumpAnalyzeFromPipeBtn" type="button">Try SMS in Tab 10</button>
+          </div>
+        </div>
+      </div>
+      <div class="wrap content-grid">
+        <div class="card">
+          <h3>Detailed Stage Explanations</h3>
+          <ul>
+            <li><strong>Normalization &amp; Routing:</strong> Preserves original intent while exposing <code>sanitization</code> and <code>language_route</code> telemetry.</li>
+            <li><strong>Feature Fusion:</strong> Combines lexical, semantic, and handcrafted SMS signals before scoring.</li>
+            <li><strong>Decision Blending:</strong> Combines MLP class probabilities with prioritized promo-spam and high-severity coercion rules.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Contract Preservation</h3>
+          <p>No backend schema changes are required for pipeline animation. All existing FastAPI routes and artifact paths remain untouched.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. LIME EXPLAINABILITY -->
+    <section id="panel-xai" class="panel" role="tabpanel" aria-labelledby="tab-xai">
+      <div class="dark-band">
+        <div class="wrap">
+          <div class="kicker">03 · Explainable AI / LIME</div>
+          <h2>Executive AI summary &amp; report export.</h2>
+          <p class="lead">Client-ready breakdown of the latest analyzed message, detected evasion/threat signals, and recommended action—with PDF, Markdown, and JSON downloads right here.</p>
+          <div class="xai-actions">
+            <button class="btn-sync primary" id="openPdfReportBtn" type="button">Download PDF Report</button>
+            <button class="btn-sync" style="background:var(--paper);color:var(--obsidian);border-color:var(--paper);" id="downloadXaiMdBtn" type="button">Download Markdown</button>
+            <button class="btn-sync" style="background:transparent;color:var(--paper);border-color:var(--hairline-dark);" id="downloadXaiJsonBtn" type="button">Download JSON</button>
+          </div>
+        </div>
+      </div>
+      <div class="wrap content-grid">
+        <div class="xai-sheet" id="xaiExecSheet">
+          <div class="xai-sheet-head">
+            <div>
+              <div class="mono-label">Verdict</div>
+              <div class="xai-verdict" id="xaiExecVerdict">SMISHING</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="mono-label">Top Output Confidence</div>
+              <div style="font-family:var(--mono);font-size:22px;font-weight:700;" id="xaiExecConf">88%</div>
+            </div>
+          </div>
+          <p id="xaiExecLead" style="margin:14px 0 8px;font-size:15.5px;font-weight:600;">
+            High-risk phishing attempt designed to trick you into paying or sharing credentials.
+          </p>
+          <div class="xai-kv">
+            <div><div class="k">Risk Index</div><div class="v" id="xaiExecRisk">88%</div></div>
+            <div><div class="k">Script / Dialect</div><div class="v" id="xaiExecRoute">KANNADA</div></div>
+            <div><div class="k">Evasion Flags</div><div class="v" id="xaiExecEvasion">ZW · URL</div></div>
+          </div>
+          <div class="mono-label">Key Signals</div>
+          <div class="chips" id="xaiSignalChips">
+            <span class="chip">evasion: ZERO_WIDTH_CHARS</span>
+            <span class="chip">url: http://sbi-kyc.invalid/verify</span>
+            <span class="chip">kyc_threat: ಖಾತೆ</span>
+            <span class="chip">payment: ಎಸ್ಬಿಐ</span>
+          </div>
+          <p style="margin:14px 0 0;padding-top:12px;border-top:1px solid var(--hairline);font-size:13.5px;">
+            <strong>Recommended Action:</strong> <span id="xaiExecAdvice">Do not open the link, reply, or share OTP/PIN/KYC details. Verify inside the official app.</span>
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>Sanitized Payload &amp; Audit Notes</h3>
+          <p id="xaiDetailSummary">Showing the most recent message from <strong>10 · Analyze Message</strong> (or default preset preview before your first live scan).</p>
+          <div class="mono-panel" id="xaiExecSanitized" style="margin-top:10px;">ಎಚ್ಚರಿಕೆ: ನಿಮ್ಮ ಎಸ್ಬಿಐ ಖಾತೆ (XX4419) ಕೆವೈಸಿ ಬಾಕಿ... http://sbi-kyc.invalid/verify</div>
+          <ul id="xaiDetailList" style="margin-top:12px;">
+            <li><strong>Probabilities:</strong> Ham 4% · Spam 8% · Smishing 88%</li>
+            <li><strong>Sanitization:</strong> ZW=0, Homoglyphs=0, URLs=0</li>
+            <li><strong>Disclaimer:</strong> Signal attribution highlights detected patterns and does not fabricate surrogate LIME weights.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04. ADVERSARIAL ROBUSTNESS -->
+    <section id="panel-robustness" class="panel" role="tabpanel" aria-labelledby="tab-robustness">
+      <div class="dark-band">
+        <div class="wrap">
+          <div class="kicker">04 · Adversarial Robustness</div>
+          <h2>Perturbation vectors &amp; invariance checks.</h2>
+          <p class="lead">Clearly distinguishes implemented sanitization/perturbation checks from planned adaptive attacker benchmarks.</p>
+        </div>
+      </div>
+      <div class="wrap content-grid">
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Transformation</th><th>Status</th><th>Operational Impact</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">Zero-Width &amp; Homoglyphs</td><td>Implemented</td><td>Stripped/folded before scoring; logged in sanitization telemetry.</td></tr>
+              <tr><td class="mono">URL Obfuscation</td><td>Implemented</td><td>Detects <code>hxxp</code>, bracketed dots, and decoy/test TLDs.</td></tr>
+              <tr><td class="mono">Casing &amp; Spacing</td><td>Implemented</td><td>Evaluated in saved <code>robustness_results</code> when available.</td></tr>
+              <tr><td class="mono">Adaptive Edit-Budget Suite</td><td>Planned</td><td>Requires meaning-preserving human review before claiming gains.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Saved Robustness Artifact</h3>
+          <div class="status-note" id="robustFriendly">Awaiting saved robustness summary from <code>/metrics</code>.</div>
+          <details class="raw-drawer"><summary>Raw artifact JSON</summary><div class="mono-panel" id="robustJson" style="margin-top:8px;">—</div></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. LOSS, EPOCHS & CURVE -->
+    <section id="panel-training" class="panel" role="tabpanel" aria-labelledby="tab-training">
+      <div class="dark-band">
+        <div class="wrap">
+          <div class="kicker">05 · Loss, Epochs &amp; Curve</div>
+          <h2>Optimization telemetry &amp; early stopping.</h2>
+          <p class="lead">Plots exact epoch points from <code>/metrics</code> with axis ticks, markers, and hover inspection; falls back to clearly labeled sample preview only when no curves are returned.</p>
+          <div class="stat-strip">
+            <div class="stat"><div class="k">Epochs</div><div class="v" id="tEpochs">—</div></div>
+            <div class="stat"><div class="k">Best Loss</div><div class="v" id="tBestLoss">—</div></div>
+            <div class="stat"><div class="k">Best Val Score</div><div class="v" id="tBestVal">—</div></div>
+            <div class="stat"><div class="k">Corpus Rows</div><div class="v" id="tRows">—</div></div>
+          </div>
+          <div class="chart-toolbar">
+            <div class="chart-legend">
+              <span><i style="background:var(--signal);"></i>Training Loss (points)</span>
+              <span><i style="background:var(--ham-bright);"></i>Validation Score (points)</span>
+            </div>
+            <span class="mono-label" id="chartHoverReadout" style="color:var(--ink-light-muted);">Hover or click any epoch marker</span>
+          </div>
+          <svg class="chart-svg" id="learningChart" viewBox="0 0 1160 340" role="img" aria-label="Training loss and validation score curve"></svg>
+          <div class="telemetry-line" id="chartCaption" style="color:var(--ink-light-muted);">Awaiting telemetry...</div>
+        </div>
+      </div>
+      <div class="wrap content-grid">
+        <div class="card">
+          <h3>Training Configuration Context</h3>
+          <p>Recorded local baseline notes reference seed 42, Adam optimization, batch size 64, and early-stopping patience, subject to artifact presence.</p>
+        </div>
+        <div class="card">
+          <h3>Interpretation Guide</h3>
+          <p>Compare declining training loss against validation score stability across each epoch marker to detect overfitting or premature stopping.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06. MODEL ACCURACY -->
+    <section id="panel-accuracy" class="panel" role="tabpanel" aria-labelledby="tab-accuracy">
+      <div class="dark-band">
+        <div class="wrap">
+          <div class="kicker">06 · Model Accuracy &amp; Performance</div>
+          <h2>Evaluation metrics &amp; class balance.</h2>
+          <p class="lead">Displays saved validation/test metrics, per-class precision/recall/F1, and LODO entries without hardcoding unverified numbers.</p>
+          <div class="stat-strip">
+            <div class="stat"><div class="k">Val Macro-F1</div><div class="v" id="aMacroF1">—</div></div>
+            <div class="stat"><div class="k">Smishing FNR</div><div class="v" id="aSmishFnr">—</div></div>
+            <div class="stat"><div class="k">Gold Suite Acc</div><div class="v" id="aGoldAcc">—</div></div>
+            <div class="stat"><div class="k">Adv. Consistency</div><div class="v" id="aAdvCons">—</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="wrap content-grid">
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1</th><th>Support</th></tr></thead>
+            <tbody id="classReportBody"><tr><td colspan="5">No classification report loaded yet.</td></tr></tbody>
+          </table>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Held-Out Source</th><th>Rows</th><th>Macro-F1</th><th>Smishing FNR</th></tr></thead>
+            <tbody id="lodoBody"><tr><td colspan="4">No LODO results loaded yet.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07. DATASET AUDIT -->
+    <section id="panel-datasets" class="panel" role="tabpanel" aria-labelledby="tab-datasets">
+      <div class="dark-band">
+        <div class="wrap">
+          <div class="kicker">07 · Dataset Analysis &amp; Audit</div>
+          <h2>Provenance, label spaces, and discrepancies.</h2>
+          <p class="lead">Retains original dataset roles and unresolved count/label-mapping discrepancies across D1–D6.</p>
+        </div>
+      </div>
+      <div class="wrap content-grid">
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Dataset</th><th>Role</th><th>Compatibility &amp; Audit Notes</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">D1</td><td>English multiclass reference</td><td>Ham, spam, smishing; group-aware split provenance.</td></tr>
+              <tr><td class="mono">D2</td><td>SMS Spam Collection</td><td>Binary ham/spam; label-space mismatch with 3-class model.</td></tr>
+              <tr><td class="mono">D3</td><td>Smishtank / audit</td><td>Audit-only unless verified row-level mapping exists.</td></tr>
+              <tr><td class="mono">D4–D6</td><td>Bangla / merged sets</td><td>Source/merge/count discrepancies remain documented.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Duplicate &amp; Conflict Auditing</h3>
+          <p>Normalized-message grouping tracks internal label conflicts and cross-source disagreements separately from held-out scoring.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08. CROSS-DATASET EVAL -->
+    <section id="panel-cross" class="panel" role="tabpanel" aria-labelledby="tab-cross">
+      <div class="dark-band">
+        <div class="wrap">
+          <div class="kicker">08 · Cross-Dataset Evaluation</div>
+          <h2>Source-to-target generalization.</h2>
+          <p class="lead">Presents saved LODO and external transfer entries in structured summary cards when evaluated artifacts exist.</p>
+        </div>
+      </div>
+      <div class="wrap content-grid">
+        <div class="card">
+          <h3>External LODO Status</h3>
+          <div class="status-note" id="crossFriendly">
+            <strong>No external LODO benchmarks attached in this run.</strong><br />
+            In-domain evaluation metrics are active; attach a saved LODO artifact to populate held-out source rows.
+          </div>
+          <details class="raw-drawer"><summary>Technical payload (auditors)</summary><div class="mono-panel" id="crossJson" style="margin-top:8px;">—</div></details>
+        </div>
+        <div class="card">
+          <h3>Generalization Caveat</h3>
+          <p>Evaluating a 3-class checkpoint on binary external data requires explicit protocol notes; generalization gaps are not assumed complete without matching label spaces.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09. REPRODUCIBILITY -->
+    <section id="panel-repro" class="panel" role="tabpanel" aria-labelledby="tab-repro">
+      <div class="dark-band">
+        <div class="wrap">
+          <div class="kicker">09 · Reproducibility &amp; Experiment History</div>
+          <h2>Split variants &amp; artifact binding.</h2>
+          <p class="lead">Tracks near-duplicate-aware split manifests and live artifact readiness without exposing raw JSON blocks by default.</p>
+        </div>
+      </div>
+      <div class="wrap content-grid">
+        <div class="card">
+          <h3>Registered Split Variants</h3>
+          <div class="split-pills">
+            <span class="split-pill">neardup_s0</span>
+            <span class="split-pill">neardup_s1</span>
+            <span class="split-pill">neardup_s2</span>
+            <span class="split-pill">neardup_s3</span>
+            <span class="split-pill">neardup_s4</span>
+          </div>
+          <div class="chips" style="margin-top:14px;">
+            <span class="chip" id="reproTrainState">Training metrics: Pending sync</span>
+            <span class="chip" id="reproLodoState">LODO runs: None attached</span>
+          </div>
+          <details class="raw-drawer"><summary>Manifest metadata (auditors)</summary><div class="mono-panel" id="reproJson" style="margin-top:8px;">—</div></details>
+        </div>
+        <div class="card">
+          <h3>Reproducibility Checklist</h3>
+          <ul>
+            <li>Record commit SHA, Python/dependency pins, and random seed.</li>
+            <li>Bind model/fusion <code>.joblib</code> artifacts to their exact split manifest.</li>
+            <li>Verify <code>model_loaded: true</code> via <code>/health</code> before demo runs.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. ANALYZE MESSAGE -->
+    <section id="panel-analyze" class="panel" role="tabpanel" aria-labelledby="tab-analyze">
+      <div class="wrap hero">
+        <div class="kicker">10 · Analyze Message</div>
+        <div class="hero-grid">
+          <div>
+            <h1 class="display">Live SMS triage &amp; signal inspection.</h1>
+            <div class="hero-badges">
+              <span class="hero-tag">POST /analyze</span>
+              <span class="hero-tag">Indic Script Routing</span>
+              <span class="hero-tag">XAI Ready</span>
+            </div>
+          </div>
+          <p class="hero-copy">
+            Submit a message or pick a preset to inspect verdict probabilities, heuristic risk index, sanitization deltas, and plain-language explanations.
           </p>
         </div>
       </div>
 
       <div class="wrap workbench">
         <div class="pane left">
-          <div class="label-row">
-            <span class="mono-label">Sample Presets</span>
-            <span class="mono-label" id="presetNote">Kannada KYC Trap</span>
-          </div>
+          <div class="label-row"><span class="mono-label">Sample Presets</span><span class="mono-label" id="presetNote">Kannada KYC Trap</span></div>
           <div class="presets">
             <button class="preset active" type="button" data-preset="kannada_kyc" data-note="Kannada KYC Trap">Kannada KYC</button>
             <button class="preset" type="button" data-preset="kannada_spam" data-note="Kannada Recharge Promo">Kannada Promo</button>
@@ -880,31 +821,19 @@
             <button class="preset" type="button" data-preset="indiapost" data-note="IndiaPost Parcel Fee">IndiaPost AWB</button>
             <button class="preset" type="button" data-preset="debit_ham" data-note="Bank Debit Receipt">Debit Receipt</button>
           </div>
-
           <form id="analyzeForm">
-            <div class="label-row">
-              <label class="mono-label" for="smsText">Message Input</label>
-              <span class="mono-label" id="charCount">0 chars</span>
-            </div>
-            <textarea class="composer" id="smsText" rows="5" required placeholder="Paste SMS, WhatsApp, or sender-prefixed message..."></textarea>
-
+            <div class="label-row"><label class="mono-label" for="smsText">Message Input</label><span class="mono-label" id="charCount">0 chars</span></div>
+            <textarea class="composer" id="smsText" rows="5" required placeholder="Paste SMS or enter message text..."></textarea>
             <div class="composer-foot">
               <div>
                 <label class="mono-label" for="senderHeader" style="display:block;margin-bottom:6px;">Sender Header (Optional)</label>
                 <input class="header-input" id="senderHeader" type="text" placeholder="VK-SBIBNK, AD-TELCO, +919876543210" />
               </div>
-              <label class="gloss-toggle">
-                <input id="includeGloss" type="checkbox" checked />
-                <span>Gloss</span>
-              </label>
+              <label class="gloss-toggle"><input id="includeGloss" type="checkbox" checked /><span>Gloss</span></label>
             </div>
-
-            <div class="action-row">
-              <button class="btn-run" id="analyzeBtn" type="submit">
-                <span>Analyze Message</span>
-                <span>&#8594;</span>
-              </button>
-              <button class="btn-clear" id="clearHistoryBtn" type="button" title="Clear session history">Clear Log</button>
+            <div class="composer-actions">
+              <button class="btn-run" id="analyzeBtn" type="submit"><span>Analyze Message</span><span>&#8594;</span></button>
+              <button class="btn-clear" id="clearHistoryBtn" type="button">Clear Log</button>
             </div>
             <div class="err-box" id="errorBanner" role="alert"></div>
           </form>
@@ -912,47 +841,21 @@
 
         <div class="pane right">
           <div class="verdict-row">
-            <div>
-              <div class="mono-label" style="margin-bottom:6px;">Verdict</div>
-              <div class="verdict-word" id="verdictWord">IDLE</div>
-            </div>
-            <div class="risk-readout">
-              <div class="mono-label" style="margin-bottom:4px;">Risk Index</div>
-              <div class="risk-val" id="riskScore">—</div>
-            </div>
+            <div><div class="mono-label" style="margin-bottom:6px;">Verdict</div><div class="verdict-word" id="verdictWord">IDLE</div></div>
+            <div><div class="mono-label" style="margin-bottom:4px;text-align:right;">Risk Index</div><div class="risk-val" id="riskScore">—</div></div>
           </div>
           <div class="meter"><i id="riskFill"></i></div>
-
           <div class="prob-strip">
-            <div class="prob-cell">
-              <div class="mono-label">Ham · Safe</div>
-              <div class="p-num" id="pHam">—</div>
-              <div class="p-bar"><i id="bHam" style="background:var(--ham);"></i></div>
-            </div>
-            <div class="prob-cell">
-              <div class="mono-label">Spam · Ad</div>
-              <div class="p-num" id="pSpam">—</div>
-              <div class="p-bar"><i id="bSpam" style="background:var(--spam);"></i></div>
-            </div>
-            <div class="prob-cell">
-              <div class="mono-label">Smishing · Trap</div>
-              <div class="p-num" id="pSmish">—</div>
-              <div class="p-bar"><i id="bSmish" style="background:var(--smishing);"></i></div>
-            </div>
+            <div class="prob-cell"><div class="mono-label">Ham · Safe</div><div class="p-num" id="pHam">—</div><div class="p-bar"><i id="bHam" style="background:var(--ham);"></i></div></div>
+            <div class="prob-cell"><div class="mono-label">Spam · Ad</div><div class="p-num" id="pSpam">—</div><div class="p-bar"><i id="bSpam" style="background:var(--spam);"></i></div></div>
+            <div class="prob-cell"><div class="mono-label">Smishing · Trap</div><div class="p-num" id="pSmish">—</div><div class="p-bar"><i id="bSmish" style="background:var(--smishing);"></i></div></div>
           </div>
-
-          <div class="xai" id="xaiBox" role="region" aria-label="Explainable AI Summary">
-            <div class="xai-top">
-              <span class="xai-title">Explainable AI Summary</span>
-              <span class="xai-conf" id="xaiConfidence">Awaiting analysis</span>
-            </div>
-            <p class="xai-lead" id="xaiSummary">
-              Run an analysis to read a plain-language breakdown for safe messages, promotional spam, or phishing traps.
-            </p>
+          <div class="xai" id="xaiBox">
+            <div class="xai-top"><span class="xai-title">Explainable AI Summary</span><span class="xai-conf" id="xaiConfidence">Awaiting analysis</span></div>
+            <p class="xai-lead" id="xaiSummary">Run an analysis to read a plain-language breakdown for safe messages, promotional spam, or phishing traps.</p>
             <ul class="xai-list" id="xaiReasons" style="display:none;"></ul>
             <div class="xai-action" id="xaiAdvice" style="display:none;"></div>
           </div>
-
           <div class="telemetry-line">
             <span>SCRIPT <strong id="mScript">—</strong></span>
             <span>DIALECT <strong id="mDialect">—</strong></span>
@@ -961,232 +864,54 @@
             <span>URLS <strong id="mUrl">0</strong></span>
             <span>MODEL <strong id="mModel">—</strong></span>
           </div>
-
-          <div class="mono-panel" id="sanitizedBox">Normalized payload will appear here.</div>
-          <div class="mono-panel" id="glossBox" style="display:none;background:var(--obsidian-3);color:#f4b183;"></div>
+          <div class="mono-panel" id="sanitizedBox" style="margin-top:12px;">Normalized payload will appear here.</div>
+          <div class="mono-panel" id="glossBox" style="display:none;margin-top:10px;background:var(--obsidian-3);color:#f4b183;"></div>
           <div class="chips" id="signalsBox"></div>
         </div>
       </div>
 
-      <!-- Session Triage Log -->
       <div class="wrap audit-band">
         <div class="audit-head">
-          <div>
-            <div class="mono-label">Session Audit Trail</div>
-            <h2 style="margin:2px 0 0;font-size:22px;letter-spacing:-0.025em;">Recent Analyses</h2>
-          </div>
+          <div><div class="mono-label">Session Audit Trail</div><h2 style="margin:2px 0 0;font-size:21px;">Recent Analyses</h2></div>
           <span class="mono-label" id="auditCount">0 entries</span>
         </div>
-        <div id="auditEmpty" class="audit-empty">No messages analyzed in this session yet. Submit a payload above to build your audit trail.</div>
+        <div id="auditEmpty" class="audit-empty">No messages analyzed in this session yet.</div>
         <div class="table-scroll" id="auditTableWrap" style="display:none;">
-          <table>
-            <thead>
-              <tr><th>Time</th><th>Verdict</th><th>Risk</th><th>Script</th><th>Preview</th></tr>
-            </thead>
-            <tbody id="auditBody"></tbody>
-          </table>
+          <table><thead><tr><th>Time</th><th>Verdict</th><th>Risk</th><th>Script</th><th>Preview</th></tr></thead><tbody id="auditBody"></tbody></table>
         </div>
       </div>
     </section>
 
-    <!-- 02. METHODOLOGY & WORKING -->
-    <section id="panel-methodology" class="panel" role="tabpanel" aria-labelledby="tab-methodology">
-      <div class="dark-band">
-        <div class="wrap">
-          <div class="kicker">02 · System Architecture</div>
-          <h2>Precision over black-box guessing.</h2>
-          <p class="lead">
-            Engineered for low-memory deployments: adversarial text sanitization, script routing, hybrid TF-IDF/SVD + handcrafted security features, and intent-calibrated decisioning.
-          </p>
-
-          <div class="matrix-4">
-            <div class="cell">
-              <div class="num">01 / SANITIZE</div>
-              <h3>Adversarial Cleanup</h3>
-              <p>Strips zero-width characters, folds confusable homoglyphs, and deobfuscates disguised links prior to scoring.</p>
-            </div>
-            <div class="cell">
-              <div class="num">02 / ROUTE</div>
-              <h3>Indic Script Router</h3>
-              <p>Tracks Latin, Devanagari, Kannada, Tamil, Telugu, Malayalam, Gujarati, and Gurmukhi character ratios.</p>
-            </div>
-            <div class="cell">
-              <div class="num">03 / FUSION</div>
-              <h3>Hybrid Feature Space</h3>
-              <p>Fuses word/char n-gram SVD projections with OTP, KYC, parcel, money, sender-header, and VADER cues.</p>
-            </div>
-            <div class="cell">
-              <div class="num">04 / CALIBRATE</div>
-              <h3>Intent &amp; XAI Layer</h3>
-              <p>Separates credential traps from recharge promos and benign notes, explaining every verdict in plain language.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="wrap table-grid">
-        <div>
-          <div class="mono-label" style="margin-bottom:10px;">Decision Taxonomy</div>
-          <div class="table-scroll">
-            <table>
-              <thead>
-                <tr><th>Verdict</th><th>Signal Profile</th><th>Recommended Action</th></tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="mono" style="color:var(--smishing);font-weight:700;">SMISHING</td>
-                  <td>KYC/bank blocks, challan fines, parcel fees, OTP traps</td>
-                  <td>Block sender; verify inside official app</td>
-                </tr>
-                <tr>
-                  <td class="mono" style="color:var(--spam);font-weight:700;">SPAM</td>
-                  <td>Recharge packs, discounts, vouchers, STOP opt-outs</td>
-                  <td>Ignore or opt out via official channel</td>
-                </tr>
-                <tr>
-                  <td class="mono" style="color:var(--ham);font-weight:700;">HAM</td>
-                  <td>Bank receipts, meeting notes, benign work links</td>
-                  <td>Normal handling; confirm domain before login</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div>
-          <div class="mono-label" style="margin-bottom:10px;">Runtime Constraints</div>
-          <div class="table-scroll">
-            <table>
-              <thead>
-                <tr><th>Parameter</th><th>Specification</th></tr>
-              </thead>
-              <tbody>
-                <tr><td class="mono">FRONTEND</td><td>Single static HTML/CSS/JS workbench (zero bundler)</td></tr>
-                <tr><td class="mono">ARTIFACTS</td><td>Compressed <code>joblib</code> fusion + calibrated MLP</td></tr>
-                <tr><td class="mono">CONCURRENCY</td><td>Single-worker ready for 512 MB CPU instances</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 03. LOSS, EPOCHS & LEARNING CURVE -->
-    <section id="panel-training" class="panel" role="tabpanel" aria-labelledby="tab-training">
-      <div class="dark-band">
-        <div class="wrap">
-          <div class="kicker">03 · Optimization Telemetry</div>
-          <h2>Loss, epochs, and convergence.</h2>
-          <p class="lead">Hydrated directly from <code>GET /metrics</code> so you can audit early stopping, cross-entropy decay, and validation stability.</p>
-
-          <div class="stat-strip">
-            <div class="stat"><div class="k">Epochs</div><div class="v" id="tEpochs">—</div></div>
-            <div class="stat"><div class="k">Best Loss</div><div class="v" id="tBestLoss">—</div></div>
-            <div class="stat"><div class="k">Best Val Score</div><div class="v" id="tBestVal">—</div></div>
-            <div class="stat"><div class="k">Corpus Rows</div><div class="v" id="tRows">—</div></div>
-          </div>
-
-          <div class="chart-toolbar">
-            <div class="chart-legend">
-              <span><i style="background:var(--signal);"></i>Training Loss (per epoch)</span>
-              <span><i style="background:var(--ham-bright);"></i>Validation Score (per epoch)</span>
-            </div>
-            <span class="mono-label" id="chartHoverReadout" style="color:var(--ink-light-muted);">Hover chart for epoch values</span>
-          </div>
-
-          <svg class="chart-svg" id="learningChart" viewBox="0 0 1160 320" role="img" aria-label="Training loss and validation score curve"></svg>
-          <div class="telemetry-line" id="chartCaption" style="color:var(--ink-light-muted);">Awaiting telemetry...</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 04. MODEL ACCURACY -->
-    <section id="panel-accuracy" class="panel" role="tabpanel" aria-labelledby="tab-accuracy">
-      <div class="dark-band">
-        <div class="wrap">
-          <div class="kicker">04 · Evaluation Suite</div>
-          <h2>Measured accuracy &amp; invariance.</h2>
-          <p class="lead">Multi-class Macro-F1, smishing false-negative rate, held-out gold suite checks, adversarial consistency, and LODO splits.</p>
-
-          <div class="stat-strip">
-            <div class="stat"><div class="k">Val Macro-F1</div><div class="v" id="aMacroF1">—</div></div>
-            <div class="stat"><div class="k">Smishing FNR</div><div class="v" id="aSmishFnr">—</div></div>
-            <div class="stat"><div class="k">Gold Suite Acc</div><div class="v" id="aGoldAcc">—</div></div>
-            <div class="stat"><div class="k">Adv. Consistency</div><div class="v" id="aAdvCons">—</div></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="wrap table-grid">
-        <div>
-          <div class="mono-label" style="margin-bottom:10px;">Per-Class Classification Report</div>
-          <div class="table-scroll">
-            <table>
-              <thead>
-                <tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1</th><th>Support</th></tr>
-              </thead>
-              <tbody id="classReportBody">
-                <tr><td colspan="5" style="color:var(--ink-muted);">No classification report loaded yet.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div>
-          <div class="mono-label" style="margin-bottom:10px;">Leave-One-Dataset-Out (LODO)</div>
-          <div class="table-scroll">
-            <table>
-              <thead>
-                <tr><th>Held-Out Source</th><th>Rows</th><th>Macro-F1</th><th>Smishing FNR</th></tr>
-              </thead>
-              <tbody id="lodoBody">
-                <tr><td colspan="4" style="color:var(--ink-muted);">No LODO results loaded yet.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 05. DEVELOPER -->
+    <!-- 11. DEVELOPER -->
     <section id="panel-developer" class="panel" role="tabpanel" aria-labelledby="tab-developer">
       <div class="wrap dev-band">
-        <div class="kicker">05 · Maintainer</div>
+        <div class="kicker">11 · Developer &amp; API</div>
         <div class="dev-grid">
           <div class="profile-frame" aria-label="Empty developer profile placeholder">
             <div class="profile-ring">
-              <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#0c0d10" stroke-width="1.5" aria-hidden="true">
+              <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#0c0d10" stroke-width="1.5" aria-hidden="true">
                 <circle cx="12" cy="8.5" r="4" />
                 <path d="M4.5 20.5c1.8-3.6 4.8-5.4 7.5-5.4s5.7 1.8 7.5 5.4" stroke-linecap="round" />
               </svg>
             </div>
           </div>
-
           <div>
-            <div class="mono-label" style="margin-bottom:8px;">Lead Developer</div>
-            <h2 style="margin:0 0 10px;font-size:clamp(30px,4.2vw,44px);letter-spacing:-0.035em;">Harshitha D J</h2>
-            <p style="margin:0;color:var(--ink-muted);font-size:15px;max-width:58ch;">
-              Engineering SentinelChain-inspired security interfaces, explainable Indic ML pipelines, and static-first diagnostic tooling.
+            <div class="mono-label" style="margin-bottom:6px;">Lead Developer</div>
+            <h2 style="margin:0 0 10px;font-size:clamp(28px,4vw,42px);">Harshitha D J</h2>
+            <p style="margin:0;color:var(--ink-muted);font-size:14.5px;max-width:60ch;line-height:1.6;">
+              <strong>Harshitha D J</strong> — M.Tech in Cyber Security, UVCE (Bengaluru)<br>
+              <strong>Role:</strong> Security &amp; AI Developer — Smishing Detection Project<br>
+              Focuses on threat detection, adversarial message analysis, and Python/Java backend engineering for SMS phishing defense. Brings DFIR, memory forensics, IDS, and network traffic analysis experience to triage malicious payloads, log artifacts, and support SOC/incident-response workflows using Linux, SQL, and Git.<br>
+              Let's connect to collaborate, learn, and build a safer digital future.
             </p>
-
             <div class="dev-actions">
               <a class="dev-link" href="https://www.linkedin.com/in/harshitha-d-j-3625a227b/" target="_blank" rel="noopener noreferrer">LinkedIn &#8599;</a>
               <a class="dev-link" href="https://github.com/Harshitha-DJ" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>
             </div>
-
             <div class="dev-meta">
-              <div class="dev-meta-item">
-                <div class="k">Role</div>
-                <div class="v">ML &amp; Security Systems</div>
-              </div>
-              <div class="dev-meta-item">
-                <div class="k">Focus</div>
-                <div class="v">Indic NLP &amp; Static UI</div>
-              </div>
-              <div class="dev-meta-item">
-                <div class="k">Architecture</div>
-                <div class="v">FastAPI + Calibrated MLP</div>
-              </div>
+              <div class="dev-meta-item"><div class="k">API Base</div><div class="v" id="devOrigin">—</div></div>
+              <div class="dev-meta-item"><div class="k">Routes</div><div class="v">/health · /metrics · /analyze</div></div>
+              <div class="dev-meta-item"><div class="k">Artifacts Dir</div><div class="v" id="devArtifacts">—</div></div>
             </div>
           </div>
         </div>
@@ -1194,9 +919,37 @@
     </section>
   </main>
 
+  <!-- Printable PDF Report Sheet (Opened from Tab 03) -->
+  <div class="pdf-modal" id="pdfModal" role="dialog" aria-modal="true" aria-label="XAI PDF Report">
+    <div class="pdf-paper">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding-bottom:16px;border-bottom:2px solid var(--obsidian);">
+        <div>
+          <div class="kicker" style="margin-bottom:4px;">Explainable AI Report</div>
+          <h2 style="margin:0;font-size:24px;">Smishing Detection Framework</h2>
+          <div style="font-family:var(--mono);font-size:11px;color:var(--ink-muted);margin-top:4px;" id="pdfMeta">—</div>
+        </div>
+        <div class="no-print" style="display:flex;gap:8px;">
+          <button class="btn-sync primary" id="pdfPrintBtn" type="button">Save / Print PDF</button>
+          <button class="btn-sync" id="pdfCloseBtn" type="button">Close</button>
+        </div>
+      </div>
+      <div class="xai-kv">
+        <div><div class="k">Verdict</div><div class="v" id="pdfVerdict">SMISHING</div></div>
+        <div><div class="k">Confidence</div><div class="v" id="pdfConf">88%</div></div>
+        <div><div class="k">Risk Index</div><div class="v" id="pdfRisk">88%</div></div>
+      </div>
+      <p id="pdfSummary" style="font-size:15px;font-weight:600;margin:8px 0 12px;"></p>
+      <div class="mono-label">Detected Signals</div>
+      <div class="chips" id="pdfSignals" style="margin-bottom:14px;"></div>
+      <div class="mono-label">Sanitized Payload</div>
+      <div class="mono-panel" id="pdfSanitized" style="margin:6px 0 14px;"></div>
+      <div class="status-note"><strong>Recommended Action:</strong> <span id="pdfAdvice"></span></div>
+    </div>
+  </div>
+
   <footer class="colophon">
     <div class="wrap colophon-inner">
-      <span>&copy; All rights reserved · Indic Smishing Guard · Harshitha D J</span>
+      <span>&copy; All rights reserved · SMISHING DETECTION FRAMEWORK · Harshitha D J</span>
       <span style="display:flex;gap:18px;">
         <a href="https://www.linkedin.com/in/harshitha-d-j-3625a227b/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
         <a href="https://github.com/Harshitha-DJ" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -1206,300 +959,337 @@
 
   <script>
     const PRESETS = {
-      kannada_kyc: {
-        sender: "VK-SBIBNK",
-        text: "ಎಚ್ಚರಿಕೆ: ನಿಮ್ಮ ಎಸ್‌ಬಿಐ ಖಾತೆ (XX4419) ಕೆವೈಸಿ ಬಾಕಿ ಇರುವುದರಿಂದ ಇಂದು ರಾತ್ರಿ 9 ಗಂಟೆಗೆ ಬ್ಲಾಕ್ ಆಗಲಿದೆ. ತಕ್ಷಣ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ: http://sbi-kyc.invalid/verify"
-      },
-      kannada_spam: {
-        sender: "AD-TELCO",
-        text: "ಉಚಿತ 2GB ಹೆಚ್ಚುವರಿ ಡೇಟಾ ಆಫರ್ ಪಡೆಯಲು ಇಂದೇ ರೀಚಾರ್ಜ್ ಮಾಡಿ. ನಿಯಮಗಳು ಅನ್ವಯಿಸುತ್ತವೆ: offers.example/data"
-      },
-      hindi_challan: {
-        sender: "VM-ECHLN",
-        text: "ट्रैफिक ई-चालान #CH4491 लंबित है। ₹500 जमा करें: https://echallan-go.googl/pay"
-      },
-      hindi_meeting: {
-        sender: "VM-OFFICE",
-        text: "मीटिंग 3 बजे शिफ्ट हो गई है, कृपया लैपटॉप साथ लाना।"
-      },
-      slides_ham: {
-        sender: "VM-TEAM",
-        text: "Hey, here are the Q4 slides we discussed earlier: https://docs.example.com/q4-deck"
-      },
-      indiapost: {
-        sender: "VM-INDPST",
-        text: "IndiaPost: Parcel AWB 994012 held due to address mismatch. Pay Rs 25 fee: https://post-track.example/pay"
-      },
-      debit_ham: {
-        sender: "VM-BANKTX",
-        text: "Rs 450.00 debited from A/c XX1234 at Fresh Mart. Bal: Rs 8,210.50."
-      }
+      kannada_kyc: { sender: "VK-SBIBNK", text: "ಎಚ್ಚರಿಕೆ: ನಿಮ್ಮ ಎಸ್‌ಬಿಐ ಖಾತೆ (XX4419) ಕೆವೈಸಿ ಬಾಕಿ ಇರುವುದರಿಂದ ಇಂದು ರಾತ್ರಿ 9 ಗಂಟೆಗೆ ಬ್ಲಾಕ್ ಆಗಲಿದೆ. ತಕ್ಷಣ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ: http://sbi-kyc.invalid/verify" },
+      kannada_spam: { sender: "AD-TELCO", text: "ಉಚಿತ 2GB ಹೆಚ್ಚುವರಿ ಡೇಟಾ ಆಫರ್ ಪಡೆಯಲು ಇಂದೇ ರೀಚಾರ್ಜ್ ಮಾಡಿ. ನಿಯಮಗಳು ಅನ್ವಯಿಸುತ್ತವೆ: offers.example/data" },
+      hindi_challan: { sender: "VM-ECHLN", text: "ट्रैफिक ई-चालान #CH4491 लंबित है। ₹500 जमा करें: https://echallan-go.googl/pay" },
+      hindi_meeting: { sender: "VM-OFFICE", text: "मीटिंग 3 बजे शिफ्ट हो गई है, कृपया लैपटॉप साथ लाना।" },
+      slides_ham: { sender: "VM-TEAM", text: "Hey, here are the Q4 slides we discussed earlier: https://docs.example.com/q4-deck" },
+      indiapost: { sender: "VM-INDPST", text: "IndiaPost: Parcel AWB 994012 held due to address mismatch. Pay Rs 25 fee: https://post-track.example/pay" },
+      debit_ham: { sender: "VM-BANKTX", text: "Rs 450.00 debited from A/c XX1234 at Fresh Mart. Bal: Rs 8,210.50." }
     };
-
     const SIGNAL_COPY = {
-      otp: "Asks for OTP, PIN, or login credentials",
-      kyc: "Uses KYC, account block, bill, or challan pressure",
-      courier: "Uses parcel, AWB, or delivery-fee lure",
-      upi: "References bank, UPI, or payment rails",
-      urgency: "Applies time pressure or deadlines",
-      url: "Contains an external web link",
-      suspicious_domain: "Uses shortened, test, or lookalike domain",
-      money: "Mentions money, fees, or quota",
-      promo: "Contains promotional or recharge offer cues",
-      zero_width: "Hidden invisible characters removed",
-      homoglyph: "Lookalike characters normalized",
-      deobfuscated_url: "Disguised URL cleaned"
+      otp: "Asks for OTP, PIN, or login credentials", kyc: "Uses KYC, account block, bill, or challan pressure",
+      courier: "Uses parcel, AWB, or delivery-fee lure", upi: "References bank, UPI, or payment rails",
+      urgency: "Applies time pressure or deadlines", url: "Contains an external web link",
+      suspicious_domain: "Uses shortened, test, or lookalike domain", money: "Mentions money, fees, or quota",
+      promo: "Contains promotional or recharge offer cues", zero_width: "Hidden invisible characters removed",
+      homoglyph: "Lookalike characters normalized", deobfuscated_url: "Disguised URL cleaned"
+    };
+    const $ = (id) => document.getElementById(id);
+
+    let lastXaiReport = {
+      generated_at_utc: new Date().toISOString(),
+      label: "smishing",
+      confPct: 88,
+      risk_score: 0.88,
+      probabilities: { ham: 0.04, spam: 0.08, smishing: 0.88 },
+      model_loaded: false,
+      language_route: { primary_script: "kannada", codemix_dialect: "—" },
+      sanitization: { zero_width_removed: 0, homoglyphs_folded: 0, urls_deobfuscated: 0 },
+      sanitized_text: "ಎಚ್ಚರಿಕೆ: ನಿಮ್ಮ ಎಸ್ಬಿಐ ಖಾತೆ (XX4419) ಕೆವೈಸಿ ಬಾಕಿ... http://sbi-kyc.invalid/verify",
+      summary: "High-risk phishing attempt designed to trick you into paying or sharing credentials.",
+      advice: "Do not open the link, reply, or share OTP/PIN/KYC details. Verify inside the official app.",
+      signals: [
+        { category: "evasion", token: "ZERO_WIDTH_CHARS" },
+        { category: "url", token: "http://sbi-kyc.invalid/verify" },
+        { category: "kyc_threat", token: "ಖಾತೆ" },
+        { category: "payment", token: "ಎಸ್ಬಿಐ" }
+      ]
     };
 
-    const $ = (id) => document.getElementById(id);
     (() => {
       const input = $("apiBase");
-      if (!input) return;
-      const isLocalHost = window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
+      const isLocal = location.hostname === "127.0.0.1" || location.hostname === "localhost";
       const saved = (input.value || "").trim();
-      const isLoopbackSaved = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(saved);
-      if (!saved || (!isLocalHost && isLoopbackSaved)) {
-        input.value = isLocalHost ? "http://127.0.0.1:8000" : window.location.origin;
-      }
+      const isLoop = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(saved);
+      if (!saved || (!isLocal && isLoop)) input.value = isLocal ? "http://127.0.0.1:8000" : location.origin;
+      $("devOrigin").textContent = input.value;
     })();
     const apiBase = () => {
       const raw = ($("apiBase").value || "").trim().replace(/\/+$/, "");
-      const isLocalHost = window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
-      const isLoopback = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(raw);
-      if (!raw || (!isLocalHost && isLoopback)) return window.location.origin;
-      return raw;
+      const isLocal = location.hostname === "127.0.0.1" || location.hostname === "localhost";
+      const isLoop = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(raw);
+      return (!raw || (!isLocal && isLoop)) ? location.origin : raw;
     };
     const fmtPct = (v) => (typeof v === "number" && Number.isFinite(v) ? `${(v * 100).toFixed(1)}%` : "—");
     const fmtNum = (v, d = 4) => (typeof v === "number" && Number.isFinite(v) ? v.toFixed(d) : "—");
+    const esc = (s) => String(s ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 
-    function esc(s) {
-      return String(s ?? "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
-    }
-
-    /* Tabs */
     const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
     const panels = Array.from(document.querySelectorAll(".panel"));
-
     function setTab(name) {
       tabBtns.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
       panels.forEach((p) => p.classList.toggle("active", p.id === `panel-${name}`));
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      scrollTo({ top: 0, behavior: "smooth" });
     }
+    tabBtns.forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
+    $("brandHome").addEventListener("click", (e) => { e.preventDefault(); setTab("dashboard"); });
+    $("jumpAnalyzeFromPipeBtn").addEventListener("click", () => setTab("analyze"));
 
-    tabBtns.forEach((btn, i) => {
-      btn.addEventListener("click", () => setTab(btn.dataset.tab));
-      btn.addEventListener("keydown", (e) => {
-        if (e.key === "ArrowRight") {
-          e.preventDefault();
-          const next = tabBtns[(i + 1) % tabBtns.length];
-          next.focus();
-          setTab(next.dataset.tab);
-        } else if (e.key === "ArrowLeft") {
-          e.preventDefault();
-          const prev = tabBtns[(i - 1 + tabBtns.length) % tabBtns.length];
-          prev.focus();
-          setTab(prev.dataset.tab);
-        }
-      });
+    /* Realistic pipeline stage animations (02 & 02B) */
+    let pipelineActiveIdx = 0;
+    let pipelinePaused = false;
+    function stepPipelineAnimation() {
+      if (pipelinePaused) return;
+      const mNodes = Array.from(document.querySelectorAll("#methodologyFlow .flow-node"));
+      if (mNodes.length) {
+        const mIdx = pipelineActiveIdx % mNodes.length;
+        mNodes.forEach((n, i) => n.classList.toggle("pulse-stage", i === mIdx));
+      }
+      const pNodes = Array.from(document.querySelectorAll("#explainedFlow .flow-node"));
+      const pCards = Array.from(document.querySelectorAll("#pipelineTrack .pipe-step"));
+      const pIdx = pipelineActiveIdx % 5;
+      pNodes.forEach((n) => n.classList.toggle("pulse-stage", Number(n.dataset.pstep) === pIdx));
+      const cardIdx = Math.min(pCards.length - 1, Math.floor((pIdx / 5) * pCards.length));
+      pCards.forEach((c, i) => c.classList.toggle("active-stage", i === cardIdx));
+      pipelineActiveIdx += 1;
+    }
+    stepPipelineAnimation();
+    setInterval(stepPipelineAnimation, 1150);
+    $("togglePipelineAnimBtn").addEventListener("click", () => {
+      pipelinePaused = !pipelinePaused;
+      $("togglePipelineAnimBtn").textContent = pipelinePaused ? "Resume Animation" : "Pause Animation";
+      if (!pipelinePaused) stepPipelineAnimation();
     });
 
-    $("brandHome").addEventListener("click", (e) => {
-      e.preventDefault();
-      setTab("dashboard");
-    });
-
-    /* Presets */
     function applyPreset(key, note) {
-      const p = PRESETS[key];
-      if (!p) return;
-      $("smsText").value = p.text;
-      $("senderHeader").value = p.sender;
+      const p = PRESETS[key]; if (!p) return;
+      $("smsText").value = p.text; $("senderHeader").value = p.sender;
       $("charCount").textContent = `${p.text.length} chars`;
       if (note) $("presetNote").textContent = note;
       document.querySelectorAll(".preset").forEach((b) => b.classList.toggle("active", b.dataset.preset === key));
     }
+    document.querySelectorAll(".preset").forEach((b) => b.addEventListener("click", () => applyPreset(b.dataset.preset, b.dataset.note)));
+    $("smsText").addEventListener("input", () => { $("charCount").textContent = `${$("smsText").value.length} chars`; });
 
-    document.querySelectorAll(".preset").forEach((btn) => {
-      btn.addEventListener("click", () => applyPreset(btn.dataset.preset, btn.dataset.note));
-    });
-    $("smsText").addEventListener("input", () => {
-      $("charCount").textContent = `${$("smsText").value.length} chars`;
-    });
-
-    /* Session Audit Log */
     const auditLog = [];
-    function pushAudit(entry) {
-      auditLog.unshift(entry);
-      if (auditLog.length > 15) auditLog.pop();
-      renderAudit();
-    }
-    function renderAudit() {
+    const counts = { ham: 0, spam: 0, smishing: 0 };
+    function updateSessionStats() {
+      $("dSessionCount").textContent = String(auditLog.length);
+      $("dSessionSplit").textContent = `H:${counts.ham} · Sp:${counts.spam} · Sm:${counts.smishing}`;
       $("auditCount").textContent = `${auditLog.length} ${auditLog.length === 1 ? "entry" : "entries"}`;
-      if (!auditLog.length) {
-        $("auditEmpty").style.display = "block";
-        $("auditTableWrap").style.display = "none";
-        return;
-      }
-      $("auditEmpty").style.display = "none";
-      $("auditTableWrap").style.display = "block";
-      $("auditBody").innerHTML = auditLog.map((item) => {
-        const color = item.label === "smishing" ? "var(--smishing)" : (item.label === "spam" ? "var(--spam)" : "var(--ham)");
-        return `<tr>
-          <td class="mono">${esc(item.time)}</td>
-          <td class="mono" style="color:${color};font-weight:700;">${esc(item.label.toUpperCase())}</td>
-          <td class="mono">${esc(item.risk)}%</td>
-          <td class="mono">${esc(item.script.toUpperCase())}</td>
-          <td>${esc(item.preview)}</td>
-        </tr>`;
+      $("auditEmpty").style.display = auditLog.length ? "none" : "block";
+      $("auditTableWrap").style.display = auditLog.length ? "block" : "none";
+      $("auditBody").innerHTML = auditLog.map((x) => {
+        const c = x.label === "smishing" ? "var(--smishing)" : (x.label === "spam" ? "var(--spam)" : "var(--ham)");
+        return `<tr><td class="mono">${esc(x.time)}</td><td class="mono" style="color:${c};font-weight:700;">${esc(x.label.toUpperCase())}</td><td class="mono">${esc(x.risk)}%</td><td class="mono">${esc(x.script.toUpperCase())}</td><td>${esc(x.preview)}</td></tr>`;
       }).join("");
     }
+    function pushAudit(entry) {
+      auditLog.unshift(entry); if (auditLog.length > 15) auditLog.pop();
+      if (entry.label in counts) counts[entry.label] += 1;
+      updateSessionStats();
+    }
     $("clearHistoryBtn").addEventListener("click", () => {
-      auditLog.length = 0;
-      renderAudit();
+      auditLog.length = 0; counts.ham = 0; counts.spam = 0; counts.smishing = 0;
+      updateSessionStats();
     });
 
-    /* Plain-Language XAI */
-    function renderXAI(data) {
-      const label = data.label;
-      const probs = data.probabilities || {};
-      const san = data.sanitization || {};
-      const sigs = Array.isArray(data.signals) ? data.signals : [];
-      const conf = Math.round((probs[label] ?? 0) * 100);
-
-      const seen = new Set();
-      const reasons = [];
-      for (const s of sigs) {
-        const cat = String(s.category || "").toLowerCase();
-        if (!cat || seen.has(cat)) continue;
-        seen.add(cat);
-        const desc = SIGNAL_COPY[cat] || `Signal: ${cat}`;
-        reasons.push(s.token ? `${desc} (${s.token})` : desc);
-      }
-      if ((san.zero_width_removed || 0) > 0 && !seen.has("zero_width")) {
-        reasons.push(`Removed ${san.zero_width_removed} hidden character(s).`);
-      }
-      if ((san.homoglyphs_folded || 0) > 0 && !seen.has("homoglyph")) {
-        reasons.push(`Normalized ${san.homoglyphs_folded} lookalike letter(s).`);
-      }
-
-      const box = $("xaiBox");
-      box.className = `xai ${label}`;
-      $("xaiConfidence").textContent = `${conf}% confidence`;
-
-      if (label === "smishing") {
-        $("xaiSummary").textContent = "High-risk phishing attempt designed to trick you into paying or sharing credentials.";
-        $("xaiReasons").innerHTML = (reasons.length ? reasons.slice(0, 4) : ["Matches scam urgency, link, or account-threat patterns."]).map((r) => `<li>${esc(r)}</li>`).join("");
-        $("xaiAdvice").innerHTML = "<strong>Action:</strong> Do not open the link, reply, or share OTP/PIN/KYC details. Verify inside the official app.";
-      } else if (label === "spam") {
-        $("xaiSummary").textContent = "Promotional or marketing message rather than a credential-theft attack.";
-        $("xaiReasons").innerHTML = (reasons.length ? reasons.slice(0, 4) : ["Matches ad/offer phrasing without account-lock coercion."]).map((r) => `<li>${esc(r)}</li>`).join("");
-        $("xaiAdvice").innerHTML = "<strong>Action:</strong> Safe to ignore; unsubscribe only through trusted channels.";
-      } else {
-        $("xaiSummary").textContent = "Ordinary message with no strong phishing or ad-blast signals.";
-        $("xaiReasons").innerHTML = (reasons.length ? reasons.slice(0, 4) : ["No OTP traps, payment lures, coercion cues, or hidden text evasion."]).map((r) => `<li>${esc(r)}</li>`).join("");
-        $("xaiAdvice").innerHTML = "<strong>Action:</strong> Normal to read; still confirm domains before entering passwords.";
-      }
-      $("xaiReasons").style.display = "grid";
-      $("xaiAdvice").style.display = "block";
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 500);
     }
 
-    /* Interactive Learning Curve SVG */
+    function syncXaiExecutiveView(r) {
+      const sheet = $("xaiExecSheet");
+      sheet.className = `xai-sheet ${r.label}`;
+      $("xaiExecVerdict").textContent = r.label.toUpperCase();
+      $("xaiExecConf").textContent = `${r.confPct}%`;
+      $("xaiExecRisk").textContent = `${Math.round((r.risk_score ?? 0) * 100)}%`;
+      $("xaiExecRoute").textContent = (r.language_route?.primary_script || "—").toUpperCase();
+      const flags = [];
+      if ((r.sanitization?.zero_width_removed || 0) > 0) flags.push("ZW");
+      if ((r.sanitization?.homoglyphs_folded || 0) > 0) flags.push("HOMO");
+      if ((r.sanitization?.urls_deobfuscated || 0) > 0) flags.push("URL");
+      $("xaiExecEvasion").textContent = flags.length ? flags.join(" · ") : "NONE";
+      $("xaiExecLead").textContent = r.summary;
+      $("xaiExecAdvice").textContent = r.advice;
+      $("xaiExecSanitized").textContent = r.sanitized_text || "—";
+      const sigHtml = (r.signals || []).length
+        ? r.signals.map((s) => `<span class="chip">${esc(s.category)}: ${esc(s.token)}</span>`).join("")
+        : `<span class="chip">No elevated signals</span>`;
+      $("xaiSignalChips").innerHTML = sigHtml;
+      $("xaiDetailList").innerHTML = `
+        <li><strong>Probabilities:</strong> Ham ${fmtPct(r.probabilities?.ham)} · Spam ${fmtPct(r.probabilities?.spam)} · Smishing ${fmtPct(r.probabilities?.smishing)}</li>
+        <li><strong>Sanitization:</strong> ZW=${r.sanitization?.zero_width_removed ?? 0}, Homoglyphs=${r.sanitization?.homoglyphs_folded ?? 0}, URLs=${r.sanitization?.urls_deobfuscated ?? 0}</li>
+        <li><strong>Disclaimer:</strong> Signal attribution highlights detected patterns and does not fabricate surrogate LIME weights.</li>
+      `;
+    }
+    syncXaiExecutiveView(lastXaiReport);
+
+    function openPdfModal() {
+      const r = lastXaiReport;
+      $("pdfMeta").textContent = `Generated ${new Date(r.generated_at_utc).toLocaleString()} · Model Loaded: ${r.model_loaded ? "Yes" : "Fallback"}`;
+      $("pdfVerdict").textContent = r.label.toUpperCase();
+      $("pdfConf").textContent = `${r.confPct}%`;
+      $("pdfRisk").textContent = `${Math.round((r.risk_score ?? 0) * 100)}%`;
+      $("pdfSummary").textContent = r.summary;
+      $("pdfSignals").innerHTML = (r.signals || []).length
+        ? r.signals.map((s) => `<span class="chip">${esc(s.category)}: ${esc(s.token)}</span>`).join("")
+        : `<span class="chip">No signals</span>`;
+      $("pdfSanitized").textContent = r.sanitized_text || "—";
+      $("pdfAdvice").textContent = r.advice;
+      $("pdfModal").classList.add("open");
+    }
+    $("openPdfReportBtn").addEventListener("click", openPdfModal);
+    $("pdfCloseBtn").addEventListener("click", () => $("pdfModal").classList.remove("open"));
+    $("pdfPrintBtn").addEventListener("click", () => window.print());
+
+    $("downloadXaiMdBtn").addEventListener("click", () => {
+      const r = lastXaiReport;
+      const md = [
+        "# Smishing Detection Framework — Explainable AI Report",
+        `- Verdict: **${r.label.toUpperCase()}** (${r.confPct}% top output)`,
+        `- Risk Index: ${Math.round((r.risk_score ?? 0) * 100)}%`,
+        `- Summary: ${r.summary}`,
+        `- Recommended Action: ${r.advice}`,
+        `- Sanitized Text: ${r.sanitized_text}`,
+        "## Signals",
+        ...(r.signals || []).map((s) => `- ${s.category}: ${s.token}`)
+      ].join("\n");
+      downloadFile("xai_report.md", md, "text/markdown;charset=utf-8");
+    });
+    $("downloadXaiJsonBtn").addEventListener("click", () => {
+      downloadFile("xai_report.json", JSON.stringify(lastXaiReport, null, 2), "application/json");
+    });
+
+    function renderXAI(data, rawText) {
+      const label = data.label, probs = data.probabilities || {}, san = data.sanitization || {}, route = data.language_route || {};
+      const sigs = Array.isArray(data.signals) ? data.signals : [];
+      const confPct = Math.round((probs[label] ?? 0) * 100), seen = new Set(), reasons = [];
+      for (const s of sigs) {
+        const cat = String(s.category || "").toLowerCase();
+        if (!cat || seen.has(cat)) continue; seen.add(cat);
+        const d = SIGNAL_COPY[cat] || `Signal: ${cat}`;
+        reasons.push(s.token ? `${d} (${s.token})` : d);
+      }
+      if ((san.zero_width_removed || 0) > 0 && !seen.has("zero_width")) reasons.push(`Removed ${san.zero_width_removed} hidden character(s).`);
+      if ((san.homoglyphs_folded || 0) > 0 && !seen.has("homoglyph")) reasons.push(`Normalized ${san.homoglyphs_folded} lookalike letter(s).`);
+
+      $("xaiBox").className = `xai ${label}`;
+      $("xaiConfidence").textContent = `${confPct}% top output`;
+      let summary, advice;
+      if (label === "smishing") {
+        summary = "High-risk phishing attempt designed to trick you into paying or sharing credentials.";
+        advice = "Do not open the link, reply, or share OTP/PIN/KYC details. Verify inside the official app.";
+      } else if (label === "spam") {
+        summary = "Promotional or marketing message rather than a credential-theft attack.";
+        advice = "Safe to ignore; opt out only via trusted channels.";
+      } else {
+        summary = "Ordinary message with no strong phishing or ad-blast signals.";
+        advice = "Normal to read; confirm domains before entering passwords.";
+      }
+      $("xaiSummary").textContent = summary;
+      $("xaiAdvice").innerHTML = `<strong>Action:</strong> ${esc(advice)}`;
+      const listHtml = (reasons.length ? reasons.slice(0, 4) : ["No elevated heuristic triggers."]).map((r) => `<li>${esc(r)}</li>`).join("");
+      $("xaiReasons").innerHTML = listHtml; $("xaiReasons").style.display = "grid"; $("xaiAdvice").style.display = "block";
+
+      lastXaiReport = {
+        generated_at_utc: new Date().toISOString(),
+        label,
+        confPct,
+        risk_score: data.risk_score ?? 0,
+        probabilities: probs,
+        model_loaded: Boolean(data.model_loaded),
+        language_route: route,
+        sanitization: san,
+        sanitized_text: data.sanitized_text || rawText || "",
+        summary,
+        advice,
+        signals: sigs
+      };
+      syncXaiExecutiveView(lastXaiReport);
+    }
+
     function renderChart(lossCurve, valScores) {
       const svg = $("learningChart");
-      const losses = Array.isArray(lossCurve) ? lossCurve.filter((n) => typeof n === "number") : [];
-      const vals = Array.isArray(valScores) ? valScores.filter((n) => typeof n === "number") : [];
+      const hasBackend = (Array.isArray(lossCurve) && lossCurve.length) || (Array.isArray(valScores) && valScores.length);
+      const losses = hasBackend && Array.isArray(lossCurve) && lossCurve.length
+        ? lossCurve.filter((n) => typeof n === "number")
+        : [0.64, 0.41, 0.29, 0.21, 0.16, 0.13];
+      const vals = hasBackend && Array.isArray(valScores) && valScores.length
+        ? valScores.filter((n) => typeof n === "number")
+        : [0.71, 0.80, 0.86, 0.90, 0.92, 0.93];
 
-      if (!losses.length && !vals.length) {
-        svg.innerHTML = `<text x="580" y="165" text-anchor="middle" fill="#8b90a0" font-size="13" font-family="monospace">NO EPOCH CURVES IN /METRICS</text>`;
-        $("chartCaption").innerHTML = `<span>Run training to populate <strong>loss_curve</strong> and <strong>validation_scores</strong>.</span>`;
-        return;
-      }
-
-      const W = 1160, H = 320;
-      const pad = { top: 26, right: 32, bottom: 42, left: 60 };
-      const pw = W - pad.left - pad.right;
-      const ph = H - pad.top - pad.bottom;
+      const W = 1160, H = 340, pad = { top: 26, right: 34, bottom: 52, left: 64 };
+      const pw = W - pad.left - pad.right, ph = H - pad.top - pad.bottom;
       const n = Math.max(losses.length, vals.length, 2);
       const maxLoss = Math.max(...losses, 0.5);
 
-      const x = (i) => pad.left + (i / (n - 1)) * pw;
-      const yL = (v) => pad.top + (1 - Math.min(1, v / maxLoss)) * ph;
-      const yV = (v) => pad.top + (1 - Math.max(0, Math.min(1, v))) * ph;
+      const x = (i) => pad.left + (n === 1 ? pw / 2 : (i / (n - 1)) * pw);
+      const yL = (v) => pad.top + (1 - Math.min(1, Math.max(0, v / maxLoss))) * ph;
+      const yV = (v) => pad.top + (1 - Math.min(1, Math.max(0, v))) * ph;
 
       let grid = "";
       for (let g = 0; g <= 4; g++) {
         const y = pad.top + (g / 4) * ph;
-        const val = (maxLoss * (1 - g / 4)).toFixed(2);
-        grid += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="rgba(246,243,236,0.10)" stroke-dasharray="4 4" />`;
-        grid += `<text x="${pad.left - 10}" y="${y + 4}" text-anchor="end" fill="#8b90a0" font-size="11" font-family="monospace">${val}</text>`;
+        const lbl = (maxLoss * (1 - g / 4)).toFixed(2);
+        grid += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="rgba(246,243,236,0.12)" stroke-dasharray="4 4" />`;
+        grid += `<text x="${pad.left - 10}" y="${y + 4}" text-anchor="end" fill="#9aa0b2" font-size="11" font-family="monospace">${lbl}</text>`;
       }
 
-      const lp = losses.length ? losses.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${yL(v).toFixed(1)}`).join(" ") : "";
-      const vp = vals.length ? vals.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${yV(v).toFixed(1)}`).join(" ") : "";
+      const lp = losses.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${yL(v).toFixed(1)}`).join(" ");
+      const vp = vals.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${yV(v).toFixed(1)}`).join(" ");
 
-      const points = Array.from({ length: n }, (_, i) => {
+      const ticks = Array.from({ length: n }, (_, i) => {
         const cx = x(i);
-        const lVal = losses[i];
-        const vVal = vals[i];
-        const lDot = typeof lVal === "number" ? `<circle cx="${cx.toFixed(1)}" cy="${yL(lVal).toFixed(1)}" r="3.5" fill="#d94e28" />` : "";
-        const vDot = typeof vVal === "number" ? `<circle cx="${cx.toFixed(1)}" cy="${yV(vVal).toFixed(1)}" r="3.5" fill="#22c55e" />` : "";
+        const lV = losses[i];
+        const vV = vals[i];
+        const lTxt = typeof lV === "number" ? lV.toFixed(4) : "—";
+        const vTxt = typeof vV === "number" ? vV.toFixed(4) : "—";
+        const stepW = Math.max(24, pw / n);
         return `
-          <g class="epoch-hit" data-epoch="${i + 1}" data-loss="${typeof lVal === "number" ? lVal.toFixed(4) : "—"}" data-val="${typeof vVal === "number" ? vVal.toFixed(4) : "—"}">
-            <rect x="${(cx - pw / n / 2).toFixed(1)}" y="${pad.top}" width="${Math.max(12, pw / n).toFixed(1)}" height="${ph}" fill="transparent" style="cursor:crosshair;" />
-            ${lDot}
-            ${vDot}
+          <g class="epoch-hit" data-epoch="${i + 1}" data-loss="${lTxt}" data-val="${vTxt}" style="cursor:crosshair;">
+            <line x1="${cx.toFixed(1)}" y1="${pad.top}" x2="${cx.toFixed(1)}" y2="${pad.top + ph}" stroke="rgba(246,243,236,0.06)" />
+            <text x="${cx.toFixed(1)}" y="${H - 22}" text-anchor="middle" fill="#b6b9c6" font-size="11" font-family="monospace">E${i + 1}</text>
+            ${typeof lV === "number" ? `<circle cx="${cx.toFixed(1)}" cy="${yL(lV).toFixed(1)}" r="5" fill="#d94e28" stroke="#0c0d10" stroke-width="1.5" />` : ""}
+            ${typeof vV === "number" ? `<circle cx="${cx.toFixed(1)}" cy="${yV(vV).toFixed(1)}" r="5" fill="#22c55e" stroke="#0c0d10" stroke-width="1.5" />` : ""}
+            <rect x="${(cx - stepW / 2).toFixed(1)}" y="${pad.top}" width="${stepW.toFixed(1)}" height="${ph}" fill="transparent" />
           </g>
         `;
       }).join("");
 
       svg.innerHTML = `
         ${grid}
-        ${lp ? `<path d="${lp}" fill="none" stroke="#d94e28" stroke-width="2.6" />` : ""}
-        ${vp ? `<path d="${vp}" fill="none" stroke="#22c55e" stroke-width="2.6" />` : ""}
-        ${points}
-        <text x="${pad.left}" y="${H - 14}" fill="#8b90a0" font-size="11" font-family="monospace">EPOCH 1</text>
-        <text x="${W - pad.right}" y="${H - 14}" text-anchor="end" fill="#8b90a0" font-size="11" font-family="monospace">EPOCH ${n}</text>
+        <path d="${lp}" fill="none" stroke="#d94e28" stroke-width="2.6" />
+        <path d="${vp}" fill="none" stroke="#22c55e" stroke-width="2.6" />
+        ${ticks}
+        <text x="${pad.left + pw / 2}" y="${H - 5}" text-anchor="middle" fill="#7d8396" font-size="10.5" font-family="monospace">TRAINING EPOCHS (1 → ${n})</text>
       `;
 
+      const updateReadout = (el) => {
+        $("chartHoverReadout").textContent = `EPOCH ${el.dataset.epoch} / ${n} · LOSS ${el.dataset.loss} · VAL ${el.dataset.val}`;
+      };
       svg.querySelectorAll(".epoch-hit").forEach((el) => {
-        el.addEventListener("mouseenter", () => {
-          $("chartHoverReadout").textContent = `EPOCH ${el.dataset.epoch} · LOSS ${el.dataset.loss} · VAL ${el.dataset.val}`;
-        });
+        el.addEventListener("mouseenter", () => updateReadout(el));
+        el.addEventListener("click", () => updateReadout(el));
       });
 
-      $("chartCaption").innerHTML = `
-        <span>LOSS <strong style="color:#fff;">${losses.length ? losses[losses.length - 1].toFixed(4) : "—"}</strong></span>
-        <span>VAL SCORE <strong style="color:#fff;">${vals.length ? vals[vals.length - 1].toFixed(4) : "—"}</strong></span>
-        <span>EPOCHS <strong style="color:#fff;">${n}</strong></span>
-      `;
+      const lastL = losses[losses.length - 1];
+      const lastV = vals[vals.length - 1];
+      $("chartCaption").innerHTML = hasBackend
+        ? `<span>SOURCE <strong>/metrics</strong></span><span>EPOCHS <strong>${n}</strong></span><span>LATEST LOSS <strong>${lastL.toFixed(4)}</strong></span><span>LATEST VAL <strong>${lastV.toFixed(4)}</strong></span>`
+        : `<span>PREVIEW CURVE (awaiting <strong>/metrics</strong> curves)</span><span>EPOCHS <strong>${n}</strong></span>`;
     }
 
-    /* Telemetry Sync */
     async function syncAll() {
-      const base = apiBase();
+      const base = apiBase(); $("devOrigin").textContent = base;
       try {
-        const r = await fetch(`${base}/health`);
-        if (!r.ok) throw new Error();
+        const r = await fetch(`${base}/health`); if (!r.ok) throw new Error();
         const h = await r.json();
-        $("healthDot").className = "dot ok";
-        $("healthText").textContent = h.model_loaded ? "Model Live" : "Rules Mode";
-      } catch {
-        $("healthDot").className = "dot err";
-        $("healthText").textContent = "Offline";
-      }
+        const live = Boolean(h.model_loaded);
+        $("healthDot").className = "dot ok"; $("healthText").textContent = live ? "Model Live" : "Rules Mode";
+        $("dModelState").textContent = live ? "LIVE" : "RULES";
+        $("dArtifactsDir").textContent = h.artifacts_dir || "—";
+        $("devArtifacts").textContent = h.artifacts_dir || "—";
+      } catch { $("healthDot").className = "dot err"; $("healthText").textContent = "Offline"; $("dModelState").textContent = "OFFLINE"; }
 
       try {
-        const r = await fetch(`${base}/metrics`);
-        if (!r.ok) return;
-        const m = await r.json();
-        const tm = m.train_metrics || {};
-        const rb = m.robustness_results || {};
-        const cr = tm.classification_report || {};
-
+        const r = await fetch(`${base}/metrics`); if (!r.ok) { renderChart([], []); return; }
+        const m = await r.json(), tm = m.train_metrics || {}, rb = m.robustness_results || {}, cr = tm.classification_report || {};
         $("tEpochs").textContent = tm.n_iter ?? "—";
         $("tBestLoss").textContent = tm.best_loss != null ? fmtNum(Number(tm.best_loss), 4) : "—";
         $("tBestVal").textContent = tm.best_validation_score != null ? fmtNum(Number(tm.best_validation_score), 4) : "—";
@@ -1511,122 +1301,67 @@
         $("aGoldAcc").textContent = tm.gold_suite_accuracy != null ? fmtPct(Number(tm.gold_suite_accuracy)) : "—";
         $("aAdvCons").textContent = rb.consistency != null ? fmtPct(Number(rb.consistency)) : "—";
 
+        $("robustFriendly").textContent = Object.keys(rb).length
+          ? `Consistency: ${rb.consistency != null ? fmtPct(Number(rb.consistency)) : "Recorded"}`
+          : "No saved robustness summary attached yet; sanitization guards remain active on /analyze.";
+        $("robustJson").textContent = JSON.stringify(rb, null, 2);
+
+        const lodo = Array.isArray(m.lodo_results) ? m.lodo_results : [];
+        $("crossJson").textContent = JSON.stringify(lodo, null, 2);
+        $("reproJson").textContent = JSON.stringify({ splits: ["neardup_s0","neardup_s1","neardup_s2","neardup_s3","neardup_s4"], has_train_metrics: !!Object.keys(tm).length, has_lodo: !!lodo.length }, null, 2);
+        $("reproTrainState").textContent = `Training metrics: ${Object.keys(tm).length ? "Available" : "Pending"}`;
+        $("reproLodoState").textContent = `LODO runs: ${lodo.length ? `${lodo.length} attached` : "None attached"}`;
+
         const cls = ["ham", "spam", "smishing"];
         if (cls.some((c) => cr[c])) {
           $("classReportBody").innerHTML = cls.map((c) => {
             const row = cr[c] || {};
-            return `<tr>
-              <td class="mono"><strong>${c.toUpperCase()}</strong></td>
-              <td class="mono">${fmtNum(Number(row.precision ?? NaN), 3)}</td>
-              <td class="mono">${fmtNum(Number(row.recall ?? NaN), 3)}</td>
-              <td class="mono">${fmtNum(Number(row["f1-score"] ?? NaN), 3)}</td>
-              <td class="mono">${row.support ?? "—"}</td>
-            </tr>`;
+            return `<tr><td class="mono"><strong>${c.toUpperCase()}</strong></td><td class="mono">${fmtNum(Number(row.precision ?? NaN), 3)}</td><td class="mono">${fmtNum(Number(row.recall ?? NaN), 3)}</td><td class="mono">${fmtNum(Number(row["f1-score"] ?? NaN), 3)}</td><td class="mono">${row.support ?? "—"}</td></tr>`;
           }).join("");
         }
-
-        const lodo = Array.isArray(m.lodo_results) ? m.lodo_results : [];
         if (lodo.length) {
-          $("lodoBody").innerHTML = lodo.map((row) => `<tr>
-            <td>${esc(row.held_out_source ?? row.dataset ?? "—")}</td>
-            <td class="mono">${row.test_rows ?? row.rows ?? "—"}</td>
-            <td class="mono">${row.macro_f1 != null ? fmtNum(Number(row.macro_f1), 4) : "—"}</td>
-            <td class="mono">${row.smishing_fnr != null ? fmtPct(Number(row.smishing_fnr)) : "—"}</td>
-          </tr>`).join("");
+          $("crossFriendly").innerHTML = `<strong>${lodo.length} external transfer run(s) recorded.</strong> See the LODO summary table in Model Accuracy.`;
+          $("lodoBody").innerHTML = lodo.map((row) => `<tr><td>${esc(row.held_out_source ?? row.dataset ?? "—")}</td><td class="mono">${row.test_rows ?? row.rows ?? "—"}</td><td class="mono">${row.macro_f1 != null ? fmtNum(Number(row.macro_f1), 4) : "—"}</td><td class="mono">${row.smishing_fnr != null ? fmtPct(Number(row.smishing_fnr)) : "—"}</td></tr>`).join("");
         }
-      } catch {}
+      } catch { renderChart([], []); }
     }
 
-    /* Analyze Submit */
     $("analyzeForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const err = $("errorBanner");
-      err.classList.remove("show");
-      err.textContent = "";
-
-      const btn = $("analyzeBtn");
-      btn.disabled = true;
-
+      e.preventDefault(); const err = $("errorBanner"); err.classList.remove("show"); const btn = $("analyzeBtn"); btn.disabled = true;
       try {
         const rawText = $("smsText").value;
         const res = await fetch(`${apiBase()}/analyze`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            text: rawText,
-            sender_header: $("senderHeader").value.trim() || null,
-            include_gloss: $("includeGloss").checked
-          })
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: rawText, sender_header: $("senderHeader").value.trim() || null, include_gloss: $("includeGloss").checked })
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-
-        const probs = data.probabilities || {};
-        const pHam = Number(probs.ham ?? 0);
-        const pSpam = Number(probs.spam ?? 0);
-        const pSmish = Number(probs.smishing ?? 0);
-
+        const data = await res.json(), probs = data.probabilities || {};
+        const pHam = Number(probs.ham ?? 0), pSpam = Number(probs.spam ?? 0), pSmish = Number(probs.smishing ?? 0);
         const raw = String(data.label || "").toLowerCase();
-        const label = ["ham", "spam", "smishing"].includes(raw)
-          ? raw
-          : (pSmish >= pSpam && pSmish >= pHam ? "smishing" : (pSpam >= pHam ? "spam" : "ham"));
-
-        const word = $("verdictWord");
-        word.textContent = label.toUpperCase();
-        word.className = `verdict-word ${label}`;
-
+        const label = ["ham","spam","smishing"].includes(raw) ? raw : (pSmish >= pSpam && pSmish >= pHam ? "smishing" : (pSpam >= pHam ? "spam" : "ham"));
+        $("verdictWord").textContent = label.toUpperCase(); $("verdictWord").className = `verdict-word ${label}`;
         const riskPct = Math.round((data.risk_score ?? 0) * 100);
-        $("riskScore").textContent = `${riskPct}%`;
-        $("riskFill").style.width = `${Math.max(0, Math.min(100, riskPct))}%`;
-
-        $("pHam").textContent = fmtPct(pHam);
-        $("pSpam").textContent = fmtPct(pSpam);
-        $("pSmish").textContent = fmtPct(pSmish);
-        $("bHam").style.width = `${Math.min(100, pHam * 100)}%`;
-        $("bSpam").style.width = `${Math.min(100, pSpam * 100)}%`;
-        $("bSmish").style.width = `${Math.min(100, pSmish * 100)}%`;
-
-        renderXAI({ ...data, label, probabilities: { ham: pHam, spam: pSpam, smishing: pSmish } });
-
-        const san = data.sanitization || {};
-        const route = data.language_route || {};
-        const script = route.primary_script || "—";
-        $("mScript").textContent = script.toUpperCase();
-        $("mDialect").textContent = (route.codemix_dialect || "—").toUpperCase();
-        $("mZw").textContent = san.zero_width_removed ?? 0;
-        $("mHomo").textContent = san.homoglyphs_folded ?? 0;
-        $("mUrl").textContent = san.urls_deobfuscated ?? 0;
+        $("riskScore").textContent = `${riskPct}%`; $("riskFill").style.width = `${Math.max(0, Math.min(100, riskPct))}%`;
+        $("pHam").textContent = fmtPct(pHam); $("pSpam").textContent = fmtPct(pSpam); $("pSmish").textContent = fmtPct(pSmish);
+        $("bHam").style.width = `${Math.min(100, pHam * 100)}%`; $("bSpam").style.width = `${Math.min(100, pSpam * 100)}%`; $("bSmish").style.width = `${Math.min(100, pSmish * 100)}%`;
+        const normData = { ...data, label, probabilities: { ham: pHam, spam: pSpam, smishing: pSmish } };
+        renderXAI(normData, rawText);
+        const san = data.sanitization || {}, route = data.language_route || {}, script = route.primary_script || "—";
+        $("mScript").textContent = script.toUpperCase(); $("mDialect").textContent = (route.codemix_dialect || "—").toUpperCase();
+        $("mZw").textContent = san.zero_width_removed ?? 0; $("mHomo").textContent = san.homoglyphs_folded ?? 0; $("mUrl").textContent = san.urls_deobfuscated ?? 0;
         $("mModel").textContent = data.model_loaded ? "LOADED" : "FALLBACK";
-
         $("sanitizedBox").textContent = data.sanitized_text || "";
-        if (data.gloss_preview) {
-          $("glossBox").style.display = "block";
-          $("glossBox").textContent = `GLOSS // ${data.gloss_preview}`;
-        } else {
-          $("glossBox").style.display = "none";
-        }
-
+        $("glossBox").style.display = data.gloss_preview ? "block" : "none";
+        if (data.gloss_preview) $("glossBox").textContent = `GLOSS // ${data.gloss_preview}`;
         const sigs = Array.isArray(data.signals) ? data.signals : [];
         $("signalsBox").innerHTML = sigs.map((s) => `<span class="chip">${esc(s.category)}: ${esc(s.token)}</span>`).join("");
-
-        pushAudit({
-          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
-          label,
-          risk: riskPct,
-          script,
-          preview: rawText.trim().slice(0, 72)
-        });
-      } catch (ex) {
-        err.textContent = `Request failed: ${ex.message}`;
-        err.classList.add("show");
-      } finally {
-        btn.disabled = false;
-      }
+        pushAudit({ time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }), label, risk: riskPct, script, preview: rawText.trim().slice(0, 72) });
+      } catch (ex) { err.textContent = `Request failed: ${ex.message}`; err.classList.add("show"); }
+      finally { btn.disabled = false; }
     });
 
     $("refreshBtn").addEventListener("click", syncAll);
     $("apiBase").addEventListener("change", syncAll);
-
     applyPreset("kannada_kyc", "Kannada KYC Trap");
     syncAll();
   </script>
