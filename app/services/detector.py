@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 from pathlib import Path
@@ -20,6 +21,8 @@ from src.models.explainer import SmishingExplainer
 from src.preprocessing.lang_router import LanguageRouter
 from src.preprocessing.sanitizer import TextSanitizer
 from src.preprocessing.transliterator import OptionalTransliterationAid
+
+logger = logging.getLogger(__name__)
 
 ROOT = Path(__file__).resolve().parents[2]
 ID_TO_LABEL = {0: "ham", 1: "spam", 2: "smishing"}
@@ -78,10 +81,19 @@ class SmishingDetectorService:
                 self.fusion = joblib.load(fusion_path)
                 self.model = joblib.load(model_path)
                 self.model_loaded = True
-            except Exception:
+                logger.info("Loaded model artifacts from %s", self.artifacts_dir)
+            except Exception as exc:
+                logger.exception("Failed to load model artifacts: %s", exc)
                 self.fusion = None
                 self.model = None
                 self.model_loaded = False
+        else:
+            logger.warning(
+                "Artifact files missing in %s (fusion=%s, model=%s)",
+                self.artifacts_dir,
+                fusion_path.exists(),
+                model_path.exists(),
+            )
 
     def analyze(self, req: AnalyzeRequest) -> AnalyzeResponse:
         report = self.sanitizer.sanitize_with_report(req.text)
